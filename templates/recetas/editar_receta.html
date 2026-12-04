@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Editar Receta - Clínica de Fisioterapia</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800">
+
+    <!-- ENCABEZADO -->
+    <header class="border-b border-blue-100 bg-white">
+
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+
+            <div>
+
+                <h1 class="text-xl font-semibold text-blue-900">
+                    Clínica de Fisioterapia
+                </h1>
+
+                <p class="text-sm text-slate-500">
+                    Recetas e indicaciones
+                </p>
+
+            </div>
+
+            <a
+                href="{% url 'recetas:lista_recetas' consulta.id %}"
+                class="rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 px-5 py-2.5 text-sm font-semibold text-white"
+            >
+                Mis recetas
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTENIDO -->
+    <main class="mx-auto max-w-5xl px-6 py-8">
+
+        <!-- MENSAJES -->
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- TÍTULO -->
+        <section class="mb-6">
+
+            <p class="text-sm font-semibold text-emerald-600">
+                Recetas e indicaciones
+            </p>
+
+            <h2 class="mt-1 text-3xl font-bold text-blue-950">
+                Editar receta #{{ receta.id }}
+            </h2>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Modifica las indicaciones registradas para el paciente.
+            </p>
+
+        </section>
+
+
+        <!-- INFORMACIÓN DE LA CONSULTA -->
+        <section class="mb-6 rounded-2xl border border-blue-100 bg-white p-6">
+
+            <h3 class="mb-5 text-lg font-semibold text-blue-900">
+                Información de la consulta
+            </h3>
+
+            <div class="grid gap-6 md:grid-cols-2">
+
+                <!-- PACIENTE -->
+                <div>
+
+                    <p class="text-sm font-semibold text-slate-500">
+                        Paciente
+                    </p>
+
+                    <p class="mt-2 text-blue-950">
+                        {{ cita.paciente.usuario.usuario.get_full_name|default:cita.paciente.usuario.usuario.username }}
+                    </p>
+
+                </div>
+
+
+                <!-- FECHA -->
+                <div>
+
+                    <p class="text-sm font-semibold text-slate-500">
+                        Fecha de consulta
+                    </p>
+
+                    <p class="mt-2 text-blue-950">
+                        {{ cita.fecha|date:"d/m/Y" }}
+                    </p>
+
+                </div>
+
+
+                <!-- FISIOTERAPEUTA -->
+                <div>
+
+                    <p class="text-sm font-semibold text-slate-500">
+                        Fisioterapeuta
+                    </p>
+
+                    <p class="mt-2 text-blue-950">
+                        {{ cita.fisioterapeuta.usuario.usuario.get_full_name|default:cita.fisioterapeuta.usuario.usuario.username }}
+                    </p>
+
+                </div>
+
+
+                <!-- ESTADO -->
+                <div>
+
+                    <p class="text-sm font-semibold text-slate-500">
+                        Estado de la consulta
+                    </p>
+
+                    <p class="mt-2 text-blue-950">
+                        {{ cita.get_estado_display }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FORMULARIO -->
+        <section class="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
+
+            <form
+                method="POST"
+                action="{% url 'recetas:editar_receta' receta.id %}"
+            >
+
+                {% csrf_token %}
+
+
+                <!-- ERRORES GENERALES -->
+                {% if formulario.non_field_errors %}
+
+                    <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                        {{ formulario.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+
+                <div class="grid gap-6 md:grid-cols-2">
+
+
+                    <!-- INDICACIONES -->
+                    <div class="md:col-span-2">
+
+                        <label
+                            for="{{ formulario.indicaciones.id_for_label }}"
+                            class="mb-2 block text-sm font-semibold text-slate-600"
+                        >
+                            Indicaciones generales
+                        </label>
+
+                        {{ formulario.indicaciones }}
+
+                        {% for error in formulario.indicaciones.errors %}
+                            <p class="mt-2 text-sm text-red-600">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- EJERCICIOS -->
+                    <div class="md:col-span-2">
+
+                        <label
+                            for="{{ formulario.ejercicios.id_for_label }}"
+                            class="mb-2 block text-sm font-semibold text-slate-600"
+                        >
+                            Ejercicios recomendados
+                        </label>
+
+                        {{ formulario.ejercicios }}
+
+                        {% for error in formulario.ejercicios.errors %}
+                            <p class="mt-2 text-sm text-red-600">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- REPETICIONES -->
+                    <div>
+
+                        <label
+                            for="{{ formulario.repeticiones.id_for_label }}"
+                            class="mb-2 block text-sm font-semibold text-slate-600"
+                        >
+                            Repeticiones
+                        </label>
+
+                        {{ formulario.repeticiones }}
+
+                        {% for error in formulario.repeticiones.errors %}
+                            <p class="mt-2 text-sm text-red-600">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- FRECUENCIA -->
+                    <div>
+
+                        <label
+                            for="{{ formulario.frecuencia.id_for_label }}"
+                            class="mb-2 block text-sm font-semibold text-slate-600"
+                        >
+                            Frecuencia
+                        </label>
+
+                        {{ formulario.frecuencia }}
+
+                        {% for error in formulario.frecuencia.errors %}
+                            <p class="mt-2 text-sm text-red-600">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- DURACIÓN -->
+                    <div class="md:col-span-2">
+
+                        <label
+                            for="{{ formulario.duracion.id_for_label }}"
+                            class="mb-2 block text-sm font-semibold text-slate-600"
+                        >
+                            Duración
+                        </label>
+
+                        {{ formulario.duracion }}
+
+                        {% for error in formulario.duracion.errors %}
+                            <p class="mt-2 text-sm text-red-600">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- RECOMENDACIONES -->
+                    <div class="md:col-span-2">
+
+                        <label
+                            for="{{ formulario.recomendaciones.id_for_label }}"
+                            class="mb-2 block text-sm font-semibold text-slate-600"
+                        >
+                            Recomendaciones
+                        </label>
+
+                        {{ formulario.recomendaciones }}
+
+                        {% for error in formulario.recomendaciones.errors %}
+                            <p class="mt-2 text-sm text-red-600">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- RESTRICCIONES -->
+                    <div class="md:col-span-2">
+
+                        <label
+                            for="{{ formulario.restricciones.id_for_label }}"
+                            class="mb-2 block text-sm font-semibold text-slate-600"
+                        >
+                            Restricciones
+                        </label>
+
+                        {{ formulario.restricciones }}
+
+                        {% for error in formulario.restricciones.errors %}
+                            <p class="mt-2 text-sm text-red-600">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- AVISO -->
+                <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+
+                    <p class="text-sm text-amber-800">
+                        Solo puedes editar las indicaciones mientras
+                        la consulta esté en proceso. La receta
+                        seguirá asociada al mismo paciente.
+                    </p>
+
+                </div>
+
+
+                <!-- BOTONES -->
+                <div class="mt-8 flex flex-wrap justify-end gap-3">
+
+                    <a
+                        href="{% url 'recetas:detalle_receta' receta.id %}"
+                        class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                    >
+                        Cancelar
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:from-blue-700 hover:to-emerald-700"
+                    >
+                        Guardar cambios
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="mt-8 border-t border-blue-100 bg-white py-5 text-center text-sm text-slate-500">
+
+        © 2026 Clínica de Fisioterapia
+
+    </footer>
+
+</body>
+</html>

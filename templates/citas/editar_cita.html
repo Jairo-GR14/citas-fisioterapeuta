@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Cita</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+<header class="border-b border-blue-100 bg-white">
+
+    <div class="mx-auto flex max-w-4xl items-center justify-between px-6 py-4 flex-wrap gap-4">
+
+        <div>
+            <h1 class="font-semibold text-blue-900">
+                Clínica de Fisioterapia
+            </h1>
+
+            <p class="text-xs text-slate-400">
+                Gestión de citas
+            </p>
+        </div>
+
+        <nav aria-label="Navegación de citas"
+     class="ml-auto flex flex-wrap items-center justify-end gap-3">
+<a
+            href="{% url 'citas:detalle_cita' cita.pk %}"
+            class="text-sm font-medium text-blue-700 hover:text-blue-800"
+        >
+            ← Regresar
+        </a>
+{% include "componentes/boton_volver_panel.html" %}
+</nav>
+
+        </div>
+
+</header>
+
+
+<main class="mx-auto max-w-4xl px-6 py-10">
+
+    <p class="text-sm font-semibold text-emerald-600">
+        Modificar información
+    </p>
+
+    <h1 class="mt-2 text-3xl font-bold text-blue-950">
+        Editar cita
+    </h1>
+
+    <p class="mt-2 text-sm text-slate-500">
+        Modifica la información necesaria de la cita.
+    </p>
+
+
+    <form
+        method="POST"
+        action="{% url 'citas:editar_cita' cita.pk %}"
+        class="mt-8 overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm"
+    >
+
+        {% csrf_token %}
+
+        <div class="p-6">
+
+            <!-- ERRORES GENERALES -->
+            {% if form.non_field_errors %}
+                <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- INFORMACIÓN DE LA CITA -->
+            <div class="mb-6 rounded-xl bg-blue-50 p-4">
+
+                <p class="text-sm font-medium text-blue-900">
+                    Paciente:
+                    {{ cita.paciente.usuario.usuario.get_full_name|default:cita.paciente.usuario.usuario.username }}
+                </p>
+
+                <p class="mt-1 text-xs text-blue-700">
+                    Cita #{{ cita.pk }}
+                </p>
+
+            </div>
+
+
+            <div class="grid gap-5 sm:grid-cols-2">
+
+                <!-- FISIOTERAPEUTA -->
+                <div>
+
+                    <label
+                        for="fisioterapeuta"
+                        class="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                        Fisioterapeuta
+                    </label>
+
+                    <select
+                        id="fisioterapeuta"
+                        name="fisioterapeuta"
+                        required
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+
+                        <option value="">
+                            Selecciona un fisioterapeuta
+                        </option>
+
+                        {% for fisioterapeuta in form.fisioterapeuta.field.queryset %}
+
+                            <option
+                                value="{{ fisioterapeuta.pk }}"
+                                {% if form.fisioterapeuta.value|stringformat:"s" == fisioterapeuta.pk|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ fisioterapeuta.usuario.usuario.get_full_name|default:fisioterapeuta.usuario.usuario.username }}
+                            </option>
+
+                        {% empty %}
+
+                            <option value="" disabled>
+                                No hay fisioterapeutas registrados
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    {% if form.fisioterapeuta.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ form.fisioterapeuta.errors }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- SERVICIO -->
+                <div>
+
+                    <label
+                        for="servicio"
+                        class="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                        Servicio
+                    </label>
+
+                    <select
+                        id="servicio"
+                        name="servicio"
+                        required
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                    >
+
+                        <option value="">
+                            Selecciona un servicio
+                        </option>
+
+                        {% for servicio in form.servicio.field.queryset %}
+
+                            <option
+                                value="{{ servicio.pk }}"
+                                {% if form.servicio.value|stringformat:"s" == servicio.pk|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ servicio.nombre }} - ${{ servicio.precio_base }}
+                            </option>
+
+                        {% empty %}
+
+                            <option value="" disabled>
+                                No hay servicios registrados
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    {% if form.servicio.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ form.servicio.errors }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- FECHA -->
+                <div>
+
+                    <label
+                        for="fecha"
+                        class="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                        Fecha
+                    </label>
+
+                    <input
+                        type="date"
+                        id="fecha"
+                        name="fecha"
+                        value="{% if form.is_bound %}{{ form.fecha.value|default_if_none:'' }}{% else %}{{ cita.fecha|date:'Y-m-d' }}{% endif %}"
+                        required
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+
+                    {% if form.fecha.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ form.fecha.errors }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- HORARIO -->
+                <div>
+
+                    <label
+                        for="hora"
+                        class="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                        Horario
+                    </label>
+
+                    <input
+                        type="time"
+                        id="hora"
+                        name="hora"
+                        value="{% if form.is_bound %}{{ form.hora.value|default_if_none:'' }}{% else %}{{ cita.hora|time:'H:i' }}{% endif %}"
+                        required
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                    >
+
+                    {% if form.hora.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ form.hora.errors }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- MOTIVO -->
+                <div class="sm:col-span-2">
+
+                    <label
+                        for="motivo"
+                        class="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                        Motivo
+                    </label>
+
+                    <select
+                        id="motivo"
+                        name="motivo"
+                        required
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+
+                        <option value="">
+                            Selecciona un motivo
+                        </option>
+
+                        {% for motivo in form.motivo.field.queryset %}
+
+                            <option
+                                value="{{ motivo.pk }}"
+                                {% if form.motivo.value|stringformat:"s" == motivo.pk|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ motivo.nombre }}
+                            </option>
+
+                        {% empty %}
+
+                            <option value="" disabled>
+                                No hay motivos registrados
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    {% if form.motivo.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ form.motivo.errors }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- INFORMACIÓN ADICIONAL -->
+                <div class="sm:col-span-2">
+
+                    <label
+                        for="observaciones"
+                        class="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                        Información adicional
+                    </label>
+
+                    <textarea
+                        id="observaciones"
+                        name="observaciones"
+                        rows="4"
+                        placeholder="Agrega alguna observación..."
+                        class="w-full resize-none rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >{{ form.observaciones.value|default_if_none:'' }}</textarea>
+
+                    {% if form.observaciones.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ form.observaciones.errors }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BOTONES -->
+        <div class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 p-6 sm:flex-row sm:justify-end">
+
+            <a
+                href="{% url 'citas:detalle_cita' cita.pk %}"
+                class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+                Cancelar
+            </a>
+
+            <button
+                type="submit"
+                class="rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:from-blue-700 hover:to-emerald-700"
+            >
+                Guardar cambios
+            </button>
+
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+</html>

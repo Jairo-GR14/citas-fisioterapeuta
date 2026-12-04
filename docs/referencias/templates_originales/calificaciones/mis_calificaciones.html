@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis calificaciones - Clínica de Fisioterapia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800">
+
+    <!-- ENCABEZADO -->
+    <header class="border-b border-blue-100 bg-white">
+
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+
+            <div>
+                <h1 class="text-xl font-bold text-blue-900">
+                    Clínica de Fisioterapia
+                </h1>
+                <p class="text-sm text-slate-500">
+                    Mis evaluaciones
+                </p>
+            </div>
+
+            <a
+                href="{% url 'usuarios:redireccion_por_rol' %}"
+                class="rounded-xl border border-blue-200 bg-blue-50 px-5 py-2.5 text-sm font-semibold text-blue-700"
+            >
+                Volver a mi panel
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTENIDO -->
+    <main class="mx-auto max-w-6xl px-6 py-10">
+
+        <!-- MENSAJES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- TÍTULO -->
+        <section class="mb-8">
+
+            <p class="text-sm font-semibold text-emerald-600">
+                Mi experiencia
+            </p>
+
+            <h1 class="mt-2 text-3xl font-bold text-blue-950">
+                Mis calificaciones
+            </h1>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Aquí puedes consultar las evaluaciones
+                que has registrado después de tus citas.
+            </p>
+
+        </section>
+
+
+        <!-- LISTA -->
+        <section class="overflow-x-auto rounded-2xl border border-blue-100 bg-white shadow-sm">
+
+            <table class="w-full min-w-[650px] text-left text-sm">
+
+                <thead class="border-b bg-blue-50 text-blue-900">
+
+                    <tr>
+                        <th class="px-5 py-4">
+                            Cita
+                        </th>
+
+                        <th class="px-5 py-4">
+                            Fecha
+                        </th>
+
+                        <th class="px-5 py-4">
+                            Fisioterapeuta
+                        </th>
+
+                        <th class="px-5 py-4">
+                            Calificación
+                        </th>
+
+                        <th class="px-5 py-4">
+                            Acciones
+                        </th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody class="divide-y divide-slate-100">
+
+                    {% for calificacion in calificaciones %}
+
+                        <tr class="hover:bg-slate-50">
+
+                            <td class="px-5 py-4 font-semibold text-blue-900">
+                                #{{ calificacion.cita.id }}
+                            </td>
+
+                            <td class="px-5 py-4 text-slate-600">
+                                {{ calificacion.cita.fecha|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="px-5 py-4 text-slate-600">
+                                {{ calificacion.cita.fisioterapeuta.usuario.usuario.get_full_name|default:calificacion.cita.fisioterapeuta.usuario.usuario.username }}
+                            </td>
+
+                            <td class="px-5 py-4">
+
+                                <span class="rounded-full bg-amber-50 px-3 py-2 font-semibold text-amber-700">
+                                    ★ {{ calificacion.puntuacion }}/5
+                                </span>
+
+                            </td>
+
+                            <td class="px-5 py-4">
+
+                                <a
+                                    href="{% url 'calificaciones:detalle_calificacion' calificacion.id %}"
+                                    class="font-semibold text-emerald-700 hover:underline"
+                                >
+                                    Ver detalle
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center">
+
+                                <p class="font-semibold text-slate-700">
+                                    Todavía no has registrado calificaciones.
+                                </p>
+
+                                <p class="mt-2 text-sm text-slate-500">
+                                    Cuando califiques una cita finalizada,
+                                    tu evaluación aparecerá aquí.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- REGRESAR -->
+        <div class="mt-7 flex justify-end">
+
+            <a
+                href="{% url 'usuarios:redireccion_por_rol' %}"
+                class="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+            >
+                Regresar a mi panel
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <footer class="mt-8 border-t border-blue-100 bg-white py-5 text-center text-sm text-slate-500">
+        © 2026 Clínica de Fisioterapia
+    </footer>
+
+</body>
+</html>

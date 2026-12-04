@@ -1,0 +1,84 @@
+
+{% extends "pacientes/base_pacientes.html" %}
+
+{% block titulo %}Editar paciente{% endblock %}
+
+{% block contenido %}
+
+<div class="mx-auto max-w-3xl">
+
+    <h1 class="text-3xl font-bold text-blue-950">
+        Editar paciente
+    </h1>
+
+    <p class="mt-2 text-sm text-slate-500">
+        {{ paciente.usuario.usuario.get_full_name|default:paciente.usuario.usuario.username }}
+        ·
+        Usuario: {{ paciente.usuario.usuario.username }}
+    </p>
+
+    <form
+        method="post"
+        action="{% url 'pacientes:editar_paciente' paciente.pk %}"
+        class="mt-8 rounded-2xl border border-blue-100 bg-white p-7 shadow-sm"
+    >
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="grid gap-5 sm:grid-cols-2">
+
+            {% for campo in form %}
+
+                <div class="{% if campo.name == 'direccion' or campo.name == 'antecedentes_medicos' %}sm:col-span-2{% endif %}">
+
+                    <label
+                        for="{{ campo.id_for_label }}"
+                        class="mb-2 block text-sm font-semibold text-slate-700"
+                    >
+                        {{ campo.label }}
+                        {% if campo.field.required %}*{% endif %}
+                    </label>
+
+                    {{ campo }}
+
+                    {% for error in campo.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="mt-7 flex flex-wrap justify-end gap-3">
+
+            <a
+                href="{% url 'pacientes:detalle_paciente' paciente.pk %}"
+                class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold"
+            >
+                Cancelar
+            </a>
+
+            <button
+                type="submit"
+                class="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white"
+            >
+                Guardar cambios
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

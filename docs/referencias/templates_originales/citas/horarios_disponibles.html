@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultar horarios - Clínica de Fisioterapia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+    <header class="border-b border-blue-100 bg-white">
+        <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4 flex-wrap gap-4">
+            <div>
+                <h1 class="font-semibold text-blue-900">
+                    Clínica de Fisioterapia
+                </h1>
+                <p class="text-xs text-slate-500">
+                    Disponibilidad de citas
+                </p>
+            </div>
+
+            <nav aria-label="Navegación de citas"
+     class="ml-auto flex flex-wrap items-center justify-end gap-3">
+<a
+                href="{% url 'citas:agendar_cita' %}"
+                class="text-sm font-semibold text-blue-700 hover:underline"
+            >
+                Volver a agendar
+            </a>
+{% include "componentes/boton_volver_panel.html" %}
+</nav>
+
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-6 py-10">
+
+        <h2 class="text-3xl font-bold text-blue-950">
+            Consultar horarios
+        </h2>
+
+        <p class="mb-7 mt-2 text-sm text-slate-600">
+            Selecciona un servicio, un fisioterapeuta
+            y una fecha para consultar la disponibilidad.
+        </p>
+
+        <!-- FILTROS -->
+
+        <form
+            method="get"
+            action="{% url 'citas:horarios_disponibles' %}"
+            class="grid gap-4 rounded-2xl border border-blue-100 bg-white p-6 shadow-sm md:grid-cols-3"
+        >
+
+            <div>
+                <label for="servicio" class="mb-2 block text-sm font-semibold">
+                    Servicio
+                </label>
+
+                <select
+                    id="servicio"
+                    name="servicio"
+                    required
+                    class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"
+                >
+                    <option value="">Seleccionar servicio</option>
+
+                    {% for item in servicios %}
+                        <option
+                            value="{{ item.pk }}"
+                            {% if servicio_id == item.pk|stringformat:'s' %}selected{% endif %}
+                        >
+                            {{ item.nombre }} ({{ item.duracion_minutos }} min)
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="fisioterapeuta" class="mb-2 block text-sm font-semibold">
+                    Fisioterapeuta
+                </label>
+
+                <select
+                    id="fisioterapeuta"
+                    name="fisioterapeuta"
+                    required
+                    class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"
+                >
+                    <option value="">Seleccionar fisioterapeuta</option>
+
+                    {% for item in fisioterapeutas %}
+                        <option
+                            value="{{ item.pk }}"
+                            {% if fisioterapeuta_id == item.pk|stringformat:'s' %}selected{% endif %}
+                        >
+                            {{ item.usuario.usuario.get_full_name|default:item.usuario.usuario.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="fecha" class="mb-2 block text-sm font-semibold">
+                    Fecha
+                </label>
+
+                <input
+                    id="fecha"
+                    type="date"
+                    name="fecha"
+                    value="{{ fecha }}"
+                    required
+                    class="w-full rounded-xl border border-slate-300 p-3 text-sm"
+                >
+            </div>
+
+            <div class="flex justify-end md:col-span-3">
+                <button
+                    type="submit"
+                    class="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+                >
+                    Consultar disponibilidad
+                </button>
+            </div>
+        </form>
+
+        <!-- ERRORES -->
+
+        {% if error %}
+            <div
+                role="alert"
+                class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            >
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <!-- HORARIOS -->
+
+        {% if fisioterapeuta and not error %}
+
+            <section class="mt-7 rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
+
+                <h3 class="text-xl font-semibold text-blue-950">
+                    {{ fisioterapeuta.usuario.usuario.get_full_name|default:fisioterapeuta.usuario.usuario.username }}
+                </h3>
+
+                <p class="mt-2 text-sm text-slate-600">
+                    {{ fecha }}
+                    · Duración:
+                    <strong>{{ duracion_minutos }} minutos</strong>
+
+                    {% if servicio %}
+                        · {{ servicio.nombre }}
+                    {% else %}
+                        · Referencia de 60 minutos
+                    {% endif %}
+                </p>
+
+                <p class="mt-2 text-xs text-slate-500">
+                    Por ahora, las citas comienzan por hora.
+                    Después habilitaremos intervalos de 15 minutos.
+                </p>
+
+                <form
+                    method="get"
+                    action="{% url 'citas:agendar_cita' %}"
+                    class="mt-6"
+                >
+
+                    <input
+                        type="hidden"
+                        name="fisioterapeuta"
+                        value="{{ fisioterapeuta.pk }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="fecha"
+                        value="{{ fecha }}"
+                    >
+
+                    {% if servicio %}
+                        <input
+                            type="hidden"
+                            name="servicio"
+                            value="{{ servicio.pk }}"
+                        >
+                    {% endif %}
+
+                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+
+                        {% for item in horarios %}
+
+                            {% if item.disponible and servicio %}
+
+                                <label class="cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="hora"
+                                        value="{{ item.hora }}"
+                                        required
+                                        class="peer sr-only"
+                                    >
+
+                                    <span class="block rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-center text-sm text-emerald-800 peer-checked:border-blue-700 peer-checked:bg-blue-700 peer-checked:text-white">
+                                        <strong>{{ item.hora }}</strong>
+                                        <span class="block text-xs">
+                                            hasta {{ item.fin }}
+                                        </span>
+                                    </span>
+                                </label>
+
+                            {% elif item.disponible %}
+
+                                <div class="rounded-xl bg-emerald-50 p-3 text-center text-sm text-emerald-800">
+                                    {{ item.hora }}–{{ item.fin }}
+                                </div>
+
+                            {% else %}
+
+                                <div class="rounded-xl bg-slate-100 p-3 text-center text-sm text-slate-500">
+                                    {{ item.hora }}–{{ item.fin }}
+                                    <span class="block text-xs">
+                                        No disponible
+                                    </span>
+                                </div>
+
+                            {% endif %}
+
+                        {% empty %}
+
+                            <p class="col-span-full rounded-xl bg-slate-50 p-5 text-sm text-slate-600">
+                                No hay horarios que permitan completar
+                                esta sesión dentro de la jornada.
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% if servicio and hay_disponibles %}
+
+                        <p class="mt-5 text-xs text-amber-800">
+                            Al continuar, selecciona el mismo servicio
+                            en el formulario de reserva.
+                            La disponibilidad volverá a validarse al guardar.
+                        </p>
+
+                        <button
+                            type="submit"
+                            class="mt-4 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
+                        >
+                            Continuar a la reservación
+                        </button>
+
+                    {% elif not servicio %}
+
+                        <p class="mt-5 text-sm text-amber-800">
+                            Selecciona un servicio para reservar
+                            según su duración real.
+                        </p>
+
+                    {% endif %}
+
+                </form>
+
+            </section>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

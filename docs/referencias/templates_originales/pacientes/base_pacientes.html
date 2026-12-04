@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {% block titulo %}Pacientes{% endblock %}
+        | Clínica de Fisioterapia
+    </title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+    <!-- ENCABEZADO -->
+
+    <header class="border-b border-blue-100 bg-white">
+
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+
+            <div>
+                <h1 class="text-xl font-bold text-blue-900">
+                    Clínica de Fisioterapia
+                </h1>
+
+                <p class="text-sm text-slate-500">
+                    Gestión de pacientes
+                </p>
+            </div>
+
+            <!-- NAVEGACIÓN -->
+
+            <nav
+                aria-label="Navegación de pacientes"
+                class="flex flex-wrap items-center justify-end gap-3"
+            >
+
+                <!-- REGRESAR AL REPORTE SI PROVIENE DE ÉL -->
+
+                {% if request.GET.desde == "reportes" %}
+
+                    <a
+                        href="{% url 'reportes:reporte_pacientes' %}{% if request.GET.buscar %}?buscar={{ request.GET.buscar|urlencode }}{% endif %}"
+                        class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                    >
+                        ← Volver al reporte
+                    </a>
+
+                {% endif %}
+
+                <!-- BOTÓN ESTÁNDAR -->
+
+                {% include "componentes/boton_volver_panel.html" %}
+
+            </nav>
+
+        </div>
+
+    </header>
+
+    <!-- CONTENIDO -->
+
+    <main class="mx-auto max-w-6xl px-6 py-10">
+
+        <!-- MENSAJES -->
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+        <!-- CONTENIDO DE CADA PANTALLA -->
+
+        {% block contenido %}
+        {% endblock %}
+
+    </main>
+
+</body>
+</html>

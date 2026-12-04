@@ -1,0 +1,161 @@
+
+{% extends "fisioterapeutas/base_fisioterapeutas.html" %}
+
+{% block titulo %}
+Horarios del fisioterapeuta
+{% endblock %}
+
+{% block contenido %}
+
+<!-- ENCABEZADO -->
+<div class="mb-7 flex flex-wrap items-center justify-between gap-4">
+
+    <div>
+        <p class="text-sm font-semibold text-emerald-700">
+            Disponibilidad semanal
+        </p>
+
+        <h1 class="mt-2 text-3xl font-bold text-blue-950">
+            Horarios de
+            {{ fisioterapeuta.usuario.usuario.get_full_name|default:fisioterapeuta.usuario.usuario.username }}
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Las citas se agendan en bloques de 60 minutos.
+        </p>
+    </div>
+
+    <!-- BOTONES -->
+    <div class="flex flex-wrap gap-3">
+
+        {% if puede_gestionar %}
+            <a
+                href="{% url 'fisioterapeutas:registrar_horario' fisioterapeuta.pk %}"
+                class="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white"
+            >
+                + Registrar horario
+            </a>
+        {% endif %}
+
+        <a
+            href="{% url 'fisioterapeutas:detalle_fisioterapeuta' fisioterapeuta.pk %}"
+            class="rounded-xl border border-blue-200 px-5 py-3 text-sm font-semibold text-blue-700"
+        >
+            Volver al perfil
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- TABLA DE HORARIOS -->
+<section class="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
+
+    <!-- ENCABEZADOS -->
+    <div class="hidden grid-cols-5 gap-3 border-b border-slate-100 bg-blue-50 px-6 py-4 text-sm font-semibold text-blue-900 md:grid">
+
+        <span>Día</span>
+        <span>Inicio</span>
+        <span>Fin</span>
+        <span>Estado</span>
+        <span>Acciones</span>
+
+    </div>
+
+
+    {% for horario in horarios %}
+
+        <!-- FILA -->
+        <div class="grid gap-3 border-b border-slate-100 px-6 py-5 text-sm md:grid-cols-5 md:items-center">
+
+            <!-- DÍA -->
+            <span class="font-semibold">
+                {{ horario.get_dia_semana_display }}
+            </span>
+
+            <!-- INICIO -->
+            <span>
+                {{ horario.hora_inicio|time:"H:i" }}
+            </span>
+
+            <!-- FIN -->
+            <span>
+                {{ horario.hora_fin|time:"H:i" }}
+            </span>
+
+            <!-- ESTADO -->
+            <span>
+
+                {% if horario.activo %}
+
+                    <span class="font-semibold text-emerald-700">
+                        Activo
+                    </span>
+
+                {% else %}
+
+                    <span class="font-semibold text-slate-500">
+                        Inactivo
+                    </span>
+
+                {% endif %}
+
+            </span>
+
+
+            <!-- ACCIONES -->
+            <div class="flex flex-wrap gap-2">
+
+                {% if puede_gestionar %}
+
+                    <a
+                        href="{% url 'fisioterapeutas:editar_horario' horario.pk %}"
+                        class="rounded-lg border border-blue-200 px-3 py-2 font-semibold text-blue-700"
+                    >
+                        Editar
+                    </a>
+
+                    <form
+                        method="post"
+                        action="{% url 'fisioterapeutas:cambiar_estado_horario' horario.pk %}"
+                    >
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="rounded-lg border border-slate-300 px-3 py-2 font-semibold"
+                        >
+                            {% if horario.activo %}
+                                Desactivar
+                            {% else %}
+                                Activar
+                            {% endif %}
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <span class="text-slate-400">
+                        Solo consulta
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="p-10 text-center text-slate-500">
+            Todavía no hay horarios registrados.
+        </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

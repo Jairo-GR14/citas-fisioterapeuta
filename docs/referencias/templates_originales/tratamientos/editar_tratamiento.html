@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar tratamiento - Clínica de Fisioterapia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800">
+
+    <header class="border-b border-blue-100 bg-white">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+
+            <div>
+                <h1 class="text-xl font-semibold text-blue-900">
+                    Clínica de Fisioterapia
+                </h1>
+                <p class="text-sm text-slate-500">
+                    Edición de tratamientos
+                </p>
+            </div>
+
+            <nav aria-label="Navegación de tratamientos" class="ml-auto flex flex-wrap items-center justify-end gap-3">
+<a
+                    href="{% url 'tratamientos:detalle_tratamiento' tratamiento.id %}"
+                    class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"
+                >
+                    Volver al detalle
+                </a>
+<a
+                    href="{% url 'usuarios:perfil' %}"
+                    class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold"
+                >
+                    Mi perfil
+                </a>
+{% include "componentes/boton_volver_panel.html" %}
+</nav>
+
+        </div>
+    </header>
+
+
+    <main class="mx-auto max-w-4xl px-6 py-10">
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+
+
+        <p class="text-sm font-semibold text-emerald-600">
+            Consulta #{{ consulta.id }}
+        </p>
+
+        <h2 class="mt-1 text-3xl font-bold text-blue-950">
+            Editar tratamiento
+        </h2>
+
+        <p class="mt-2 text-slate-500">
+            {{ tratamiento.nombre }}
+        </p>
+
+
+        <!-- FORMULARIO -->
+        <form
+            method="post"
+            action="{% url 'tratamientos:editar_tratamiento' tratamiento.id %}"
+            class="mt-7 overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm"
+        >
+
+            {% csrf_token %}
+
+            <div class="space-y-5 p-6">
+
+                {% if formulario.non_field_errors %}
+                    <div class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                        {{ formulario.non_field_errors }}
+                    </div>
+                {% endif %}
+
+
+                <!-- NOMBRE -->
+                <div>
+
+                    <label
+                        for="{{ formulario.nombre.id_for_label }}"
+                        class="mb-2 block font-semibold"
+                    >
+                        Nombre del tratamiento
+                    </label>
+
+                    {{ formulario.nombre }}
+
+                    <p class="mt-1 text-sm text-red-600">
+                        {{ formulario.nombre.errors }}
+                    </p>
+
+                </div>
+
+
+                <!-- DESCRIPCIÓN -->
+                <div>
+
+                    <label
+                        for="{{ formulario.descripcion.id_for_label }}"
+                        class="mb-2 block font-semibold"
+                    >
+                        Descripción
+                    </label>
+
+                    {{ formulario.descripcion }}
+
+                    <p class="mt-1 text-sm text-red-600">
+                        {{ formulario.descripcion.errors }}
+                    </p>
+
+                </div>
+
+
+                <!-- OBJETIVO -->
+                <div>
+
+                    <label
+                        for="{{ formulario.objetivo.id_for_label }}"
+                        class="mb-2 block font-semibold"
+                    >
+                        Objetivo
+                    </label>
+
+                    {{ formulario.objetivo }}
+
+                    <p class="mt-1 text-sm text-red-600">
+                        {{ formulario.objetivo.errors }}
+                    </p>
+
+                </div>
+
+
+                <!-- FECHAS -->
+                <div class="grid gap-5 sm:grid-cols-2">
+
+                    <div>
+
+                        <label
+                            for="{{ formulario.fecha_inicio.id_for_label }}"
+                            class="mb-2 block font-semibold"
+                        >
+                            Fecha de inicio
+                        </label>
+
+                        {{ formulario.fecha_inicio }}
+
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ formulario.fecha_inicio.errors }}
+                        </p>
+
+                    </div>
+
+
+                    <div>
+
+                        <label
+                            for="{{ formulario.fecha_fin.id_for_label }}"
+                            class="mb-2 block font-semibold"
+                        >
+                            Fecha de finalización
+                        </label>
+
+                        {{ formulario.fecha_fin }}
+
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ formulario.fecha_fin.errors }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIVO -->
+                <div class="flex items-center gap-3 rounded-xl bg-blue-50 p-4">
+
+                    {{ formulario.activo }}
+
+                    <label
+                        for="{{ formulario.activo.id_for_label }}"
+                        class="font-semibold text-blue-900"
+                    >
+                        Tratamiento activo
+                    </label>
+
+                    <span class="text-sm text-red-600">
+                        {{ formulario.activo.errors }}
+                    </span>
+
+                </div>
+
+
+                <!-- AVISO -->
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                    Solo puedes editar este tratamiento mientras la consulta permanezca en proceso.
+                </div>
+
+            </div>
+
+
+            <!-- BOTONES -->
+            <div class="flex flex-wrap justify-end gap-3 border-t bg-slate-50 p-6">
+
+                <a
+                    href="{% url 'tratamientos:detalle_tratamiento' tratamiento.id %}"
+                    class="rounded-xl border border-slate-300 px-6 py-3 text-sm font-semibold"
+                >
+                    Cancelar
+                </a>
+
+                <button
+                    type="submit"
+                    class="rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:from-blue-700 hover:to-emerald-700"
+                >
+                    Guardar cambios
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+
+    <footer class="mt-8 border-t border-blue-100 bg-white py-5 text-center text-sm text-slate-500">
+        © 2026 Clínica de Fisioterapia
+    </footer>
+
+</body>
+</html>

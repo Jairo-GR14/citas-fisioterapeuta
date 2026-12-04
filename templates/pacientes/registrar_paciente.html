@@ -1,0 +1,94 @@
+
+{% extends "pacientes/base_pacientes.html" %}
+
+{% block titulo %}Registrar paciente{% endblock %}
+
+{% block contenido %}
+
+<div class="mx-auto max-w-3xl">
+
+    <h1 class="text-3xl font-bold text-blue-950">
+        Registrar paciente
+    </h1>
+
+    <p class="mt-2 text-sm text-slate-500">
+        Crea una cuenta de paciente.
+        Los usuarios también pueden registrarse
+        desde la sección Usuarios.
+    </p>
+
+    <form
+        method="post"
+        action="{% url 'pacientes:registrar_paciente' %}"
+        class="mt-8 rounded-2xl border border-blue-100 bg-white p-7 shadow-sm"
+    >
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="grid gap-5 sm:grid-cols-2">
+
+            {% for campo in form %}
+
+                <div class="{% if campo.name == 'direccion' or campo.name == 'antecedentes_medicos' %}sm:col-span-2{% endif %}">
+
+                    <label
+                        for="{{ campo.id_for_label }}"
+                        class="mb-2 block text-sm font-semibold text-slate-700"
+                    >
+                        {{ campo.label }}
+                        {% if campo.field.required %}*{% endif %}
+                    </label>
+
+                    {{ campo }}
+
+                    {% if campo.help_text %}
+                        <p class="mt-1 text-xs text-slate-500">
+                            {{ campo.help_text }}
+                        </p>
+                    {% endif %}
+
+                    {% for error in campo.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="mt-5 text-xs text-slate-500">
+            Entrega la contraseña inicial de forma privada al paciente.
+        </p>
+
+        <div class="mt-7 flex flex-wrap justify-end gap-3">
+
+            <a
+                href="{% url 'pacientes:lista_pacientes' %}"
+                class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold"
+            >
+                Cancelar
+            </a>
+
+            <button
+                type="submit"
+                class="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white"
+            >
+                Guardar paciente
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

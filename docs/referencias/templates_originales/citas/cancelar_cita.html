@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cancelar Cita</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-10 text-slate-900">
+
+<main class="w-full max-w-lg">
+<nav aria-label="Navegación principal" class="mb-6 flex justify-end">
+    {% include "componentes/boton_volver_panel.html" %}
+</nav>
+
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+        <!-- CABECERA -->
+        <div class="border-b border-red-100 bg-red-50 p-7">
+
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-xl font-bold text-red-700">
+                !
+            </div>
+
+            <h1 class="mt-5 text-2xl font-bold text-slate-900">
+                Cancelar cita
+            </h1>
+
+            <p class="mt-2 text-sm leading-6 text-slate-500">
+                Confirma la cancelación de la cita seleccionada.
+            </p>
+
+        </div>
+
+
+        <!-- INFORMACIÓN -->
+        <div class="p-7">
+
+            <div class="rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 to-emerald-50 p-5">
+
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    Cita programada
+                </p>
+
+                <p class="mt-2 font-semibold text-blue-900">
+                    {{ cita.servicio.nombre }}
+                </p>
+
+                <p class="mt-1 text-sm text-emerald-700">
+                    {{ cita.fisioterapeuta.usuario.usuario.get_full_name|default:cita.fisioterapeuta.usuario.usuario.username }}
+                </p>
+
+
+                <div class="mt-4 grid grid-cols-2 gap-4 border-t border-blue-100 pt-4">
+
+                    <div>
+
+                        <p class="text-xs text-slate-400">
+                            Fecha
+                        </p>
+
+                        <p class="mt-1 text-sm font-medium text-slate-700">
+                            {{ cita.fecha|date:"d/m/Y" }}
+                        </p>
+
+                    </div>
+
+
+                    <div>
+
+                        <p class="text-xs text-slate-400">
+                            Hora
+                        </p>
+
+                        <p class="mt-1 text-sm font-medium text-slate-700">
+                            {{ cita.hora|time:"H:i" }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ADVERTENCIA -->
+            <div class="mt-5 rounded-xl border border-amber-100 bg-amber-50 p-4">
+
+                <p class="text-sm leading-6 text-amber-800">
+                    Al confirmar esta acción, la cita cambiará a estado cancelado y el horario volverá a estar disponible.
+                </p>
+
+            </div>
+
+
+            <!-- MENSAJES -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+
+            <!-- FORMULARIO -->
+            <form
+                method="POST"
+                action="{% url 'citas:cancelar_cita' cita.pk %}"
+                class="mt-6"
+            >
+
+                {% csrf_token %}
+
+                <div>
+
+                    <label
+                        for="motivo_cancelacion"
+                        class="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                        Motivo de cancelación
+                    </label>
+
+                    <select
+                        id="motivo_cancelacion"
+                        name="motivo_cancelacion"
+                        required
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+
+                        <option value="">
+                            Selecciona un motivo
+                        </option>
+
+                        <option
+                            value="cambio_horario"
+                            {% if request.POST.motivo_cancelacion == "cambio_horario" %}selected{% endif %}
+                        >
+                            Cambio de horario
+                        </option>
+
+                        <option
+                            value="problemas_personales"
+                            {% if request.POST.motivo_cancelacion == "problemas_personales" %}selected{% endif %}
+                        >
+                            Problemas personales
+                        </option>
+
+                        <option
+                            value="ya_no_necesita"
+                            {% if request.POST.motivo_cancelacion == "ya_no_necesita" %}selected{% endif %}
+                        >
+                            Ya no necesito la cita
+                        </option>
+
+                        <option
+                            value="otro"
+                            {% if request.POST.motivo_cancelacion == "otro" %}selected{% endif %}
+                        >
+                            Otro
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- OBSERVACIONES -->
+                <div class="mt-4">
+
+                    <label
+                        for="observaciones"
+                        class="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                        Observaciones
+                        <span class="font-normal text-slate-400">
+                            (opcional)
+                        </span>
+                    </label>
+
+                    <textarea
+                        id="observaciones"
+                        name="observaciones"
+                        rows="3"
+                        placeholder="Agrega información adicional si es necesario..."
+                        class="w-full resize-none rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >{{ request.POST.observaciones|default:"" }}</textarea>
+
+                </div>
+
+
+                <!-- BOTONES -->
+                <div class="mt-6 grid gap-3 sm:grid-cols-2">
+
+                    <a
+                        href="{% url 'citas:detalle_cita' cita.pk %}"
+                        class="rounded-xl border border-blue-200 bg-white px-4 py-3 text-center text-sm font-medium text-blue-700 transition hover:bg-blue-50"
+                    >
+                        Conservar cita
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+                    >
+                        Confirmar cancelación
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

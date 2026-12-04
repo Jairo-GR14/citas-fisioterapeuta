@@ -1,0 +1,111 @@
+
+{% extends "pacientes/base_pacientes.html" %}
+
+{% block titulo %}Lista de pacientes{% endblock %}
+
+{% block contenido %}
+
+<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+
+    <div>
+        <p class="text-sm font-semibold text-emerald-700">
+            Directorio
+        </p>
+
+        <h1 class="mt-2 text-3xl font-bold text-blue-950">
+            Pacientes
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Consulta los pacientes que tienes permiso
+            de atender o administrar.
+        </p>
+    </div>
+
+    {% if puede_gestionar %}
+        <a
+            href="{% url 'pacientes:registrar_paciente' %}"
+            class="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white"
+        >
+            + Registrar paciente
+        </a>
+    {% endif %}
+
+</div>
+
+<!-- BUSCADOR -->
+<form
+    method="get"
+    action="{% url 'pacientes:lista_pacientes' %}"
+    class="mb-6 flex flex-wrap gap-3"
+>
+    <input
+        type="search"
+        name="buscar"
+        value="{{ buscar }}"
+        placeholder="Buscar por nombre, usuario, correo o teléfono"
+        class="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm"
+    >
+
+    <button
+        type="submit"
+        class="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white"
+    >
+        Buscar
+    </button>
+</form>
+
+<!-- LISTADO -->
+<div class="space-y-4">
+
+    {% for paciente in pacientes %}
+
+        <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
+
+            <div>
+                <h2 class="text-lg font-semibold text-blue-900">
+                    {{ paciente.usuario.usuario.get_full_name|default:paciente.usuario.usuario.username }}
+                </h2>
+
+                <p class="mt-1 text-sm text-slate-500">
+                    Usuario: {{ paciente.usuario.usuario.username }}
+                    ·
+                    {{ paciente.usuario.usuario.email|default:"Sin correo" }}
+                </p>
+
+                <p class="mt-1 text-sm text-slate-500">
+                    Teléfono:
+                    {{ paciente.usuario.telefono|default:"No registrado" }}
+                </p>
+
+                {% if paciente.activo %}
+                    <span class="mt-2 inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                        Activo
+                    </span>
+                {% else %}
+                    <span class="mt-2 inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                        Inactivo
+                    </span>
+                {% endif %}
+            </div>
+
+            <a
+                href="{% url 'pacientes:detalle_paciente' paciente.pk %}"
+                class="rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-semibold text-blue-700"
+            >
+                Ver expediente
+            </a>
+
+        </article>
+
+    {% empty %}
+
+        <div class="rounded-2xl bg-white p-12 text-center text-slate-500">
+            No se encontraron pacientes.
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

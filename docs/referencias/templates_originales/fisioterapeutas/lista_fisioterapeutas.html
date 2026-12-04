@@ -1,0 +1,116 @@
+
+{% extends "fisioterapeutas/base_fisioterapeutas.html" %}
+
+{% block titulo %}Lista de fisioterapeutas{% endblock %}
+
+{% block contenido %}
+
+<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+
+    <div>
+        <p class="text-sm font-semibold text-emerald-700">
+            Directorio
+        </p>
+
+        <h1 class="mt-2 text-3xl font-bold text-blue-950">
+            Fisioterapeutas
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Profesionales registrados en la clínica.
+        </p>
+    </div>
+
+    {% if puede_gestionar %}
+        <a
+            href="{% url 'fisioterapeutas:registrar_fisioterapeuta' %}"
+            class="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white"
+        >
+            + Registrar fisioterapeuta
+        </a>
+    {% endif %}
+
+</div>
+
+<!-- BUSCADOR -->
+<form
+    method="get"
+    action="{% url 'fisioterapeutas:lista_fisioterapeutas' %}"
+    class="mb-6 flex flex-wrap gap-3"
+>
+    <input
+        type="search"
+        name="buscar"
+        value="{{ buscar }}"
+        placeholder="Buscar por nombre, especialidad o cédula"
+        class="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm"
+    >
+
+    <button
+        type="submit"
+        class="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white"
+    >
+        Buscar
+    </button>
+</form>
+
+<!-- LISTADO -->
+<section class="grid gap-5 md:grid-cols-2">
+
+    {% for fisioterapeuta in fisioterapeutas %}
+
+        <article class="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
+
+            <h2 class="text-xl font-semibold text-blue-900">
+                {{ fisioterapeuta.usuario.usuario.get_full_name|default:fisioterapeuta.usuario.usuario.username }}
+            </h2>
+
+            <p class="mt-2 text-sm text-slate-600">
+                <strong>Especialidad:</strong>
+                {{ fisioterapeuta.especialidad|default:"Sin especificar" }}
+            </p>
+
+            <p class="mt-1 text-sm text-slate-600">
+                <strong>Cédula:</strong>
+                {{ fisioterapeuta.cedula_profesional|default:"Sin registrar" }}
+            </p>
+
+            <p class="mt-2 text-xs {% if fisioterapeuta.activo %}text-emerald-700{% else %}text-red-700{% endif %}">
+                {% if fisioterapeuta.activo %}
+                    Activo
+                {% else %}
+                    Inactivo
+                {% endif %}
+            </p>
+
+            <div class="mt-5 flex flex-wrap gap-3">
+
+                <a
+                    href="{% url 'fisioterapeutas:detalle_fisioterapeuta' fisioterapeuta.pk %}"
+                    class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"
+                >
+                    Ver perfil
+                </a>
+
+                <a
+                    href="{% url 'fisioterapeutas:horario_fisioterapeuta' fisioterapeuta.pk %}"
+                    class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700"
+                >
+                    Ver horario
+                </a>
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="rounded-2xl bg-white p-10 text-center text-slate-500 md:col-span-2">
+            No se encontraron fisioterapeutas.
+        </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

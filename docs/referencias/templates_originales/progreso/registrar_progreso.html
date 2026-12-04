@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar progreso - Clínica de Fisioterapia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="border-b border-blue-100 bg-white">
+
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+
+            <div>
+                <h1 class="text-xl font-semibold text-blue-900">
+                    Clínica de Fisioterapia
+                </h1>
+                <p class="text-sm text-slate-500">
+                    Seguimiento clínico
+                </p>
+            </div>
+
+            <a
+                href="{% url 'consultas:detalle_consulta' consulta.id %}"
+                class="rounded-xl border border-blue-200 bg-blue-50 px-5 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+            >
+                Volver a consulta
+            </a>
+
+        </div>
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="mx-auto max-w-4xl px-6 py-10">
+
+        <!-- MENSAJES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-700">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- ENCABEZADO -->
+        <section class="mb-8">
+
+            <p class="text-sm font-semibold text-emerald-600">
+                Evolución del paciente
+            </p>
+
+            <h1 class="mt-2 text-3xl font-bold text-blue-950">
+                {% if es_edicion %}
+                    Editar progreso
+                {% else %}
+                    Registrar progreso
+                {% endif %}
+            </h1>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Registra la movilidad, dolor, ejercicios y avances
+                observados durante la atención.
+            </p>
+
+        </section>
+
+
+        <!-- DATOS DEL PACIENTE -->
+        <section class="mb-8 rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
+
+            <h2 class="mb-5 text-lg font-semibold text-blue-900">
+                Información de la consulta
+            </h2>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+
+                <div>
+                    <p class="text-xs font-semibold uppercase text-slate-400">
+                        Paciente
+                    </p>
+                    <p class="mt-1 font-medium">
+                        {{ cita.paciente.usuario.usuario.get_full_name|default:cita.paciente.usuario.usuario.username }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-semibold uppercase text-slate-400">
+                        Fisioterapeuta
+                    </p>
+                    <p class="mt-1 font-medium">
+                        {{ cita.fisioterapeuta.usuario.usuario.get_full_name|default:cita.fisioterapeuta.usuario.usuario.username }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-semibold uppercase text-slate-400">
+                        Fecha
+                    </p>
+                    <p class="mt-1 font-medium">
+                        {{ cita.fecha|date:"d/m/Y" }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-semibold uppercase text-slate-400">
+                        Estado
+                    </p>
+                    <p class="mt-1 font-medium">
+                        {{ cita.get_estado_display }}
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FORMULARIO -->
+        <form
+            method="POST"
+            action="{% if es_edicion %}{% url 'progreso:editar_progreso' consulta.id %}{% else %}{% url 'progreso:registrar_progreso' consulta.id %}{% endif %}"
+            class="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm"
+        >
+
+            {% csrf_token %}
+
+            <div class="space-y-6 p-6">
+
+                <h2 class="text-lg font-semibold text-blue-900">
+                    Información del progreso
+                </h2>
+
+
+                <!-- ERRORES GENERALES -->
+                {% if formulario.non_field_errors %}
+                    <div class="rounded-xl border border-red-200 bg-red-50 p-4">
+                        {{ formulario.non_field_errors }}
+                    </div>
+                {% endif %}
+
+
+                <!-- MOVILIDAD -->
+                <div>
+                    <label
+                        for="{{ formulario.movilidad.id_for_label }}"
+                        class="mb-2 block text-sm font-semibold text-blue-900"
+                    >
+                        Movilidad del paciente
+                    </label>
+
+                    {{ formulario.movilidad }}
+
+                    {% for error in formulario.movilidad.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+
+                <!-- NIVEL DE DOLOR -->
+                <div>
+                    <label
+                        for="{{ formulario.nivel_dolor.id_for_label }}"
+                        class="mb-2 block text-sm font-semibold text-blue-900"
+                    >
+                        Nivel de dolor (0 a 10)
+                    </label>
+
+                    {{ formulario.nivel_dolor }}
+
+                    <p class="mt-2 text-xs text-slate-500">
+                        0 significa ausencia de dolor y 10 representa
+                        el dolor más intenso.
+                    </p>
+
+                    {% for error in formulario.nivel_dolor.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+
+                <!-- EJERCICIOS REALIZADOS -->
+                <div>
+                    <label
+                        for="{{ formulario.ejercicios_realizados.id_for_label }}"
+                        class="mb-2 block text-sm font-semibold text-blue-900"
+                    >
+                        Ejercicios realizados
+                    </label>
+
+                    {{ formulario.ejercicios_realizados }}
+
+                    {% for error in formulario.ejercicios_realizados.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+
+                <!-- AVANCES -->
+                <div>
+                    <label
+                        for="{{ formulario.avances.id_for_label }}"
+                        class="mb-2 block text-sm font-semibold text-emerald-700"
+                    >
+                        Avances observados
+                    </label>
+
+                    {{ formulario.avances }}
+
+                    {% for error in formulario.avances.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+
+                <!-- OBSERVACIONES -->
+                <div>
+                    <label
+                        for="{{ formulario.observaciones.id_for_label }}"
+                        class="mb-2 block text-sm font-semibold text-blue-900"
+                    >
+                        Observaciones
+                    </label>
+
+                    {{ formulario.observaciones }}
+
+                    {% for error in formulario.observaciones.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+
+                <!-- RECOMENDACIONES -->
+                <div>
+                    <label
+                        for="{{ formulario.recomendaciones.id_for_label }}"
+                        class="mb-2 block text-sm font-semibold text-emerald-700"
+                    >
+                        Recomendaciones
+                    </label>
+
+                    {{ formulario.recomendaciones }}
+
+                    {% for error in formulario.recomendaciones.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+
+                <!-- AVISO -->
+                <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                    <p class="text-sm text-blue-700">
+                        Este registro quedará asociado a la
+                        consulta #{{ consulta.id }}.
+                        Solo podrá modificarse mientras la consulta
+                        permanezca en proceso.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- BOTONES -->
+            <div class="flex flex-wrap justify-end gap-3 border-t border-slate-100 bg-slate-50 p-6">
+
+                <a
+                    href="{% url 'consultas:detalle_consulta' consulta.id %}"
+                    class="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700"
+                >
+                    Cancelar
+                </a>
+
+                <button
+                    type="submit"
+                    class="rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:from-blue-700 hover:to-emerald-700"
+                >
+                    {% if es_edicion %}
+                        Guardar cambios
+                    {% else %}
+                        Guardar progreso
+                    {% endif %}
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+
+    <footer class="mt-8 border-t border-blue-100 bg-white py-5 text-center text-sm text-slate-500">
+        © 2026 Clínica de Fisioterapia
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: jgr-fisio-postgres
+    environment:
+      POSTGRES_USER: ${FISIO_DB_USER:-fisio_dev}
+      POSTGRES_PASSWORD: ${FISIO_DB_PASSWORD:?La clave debe estar definida en .env}
+      POSTGRES_DB: ${FISIO_DB_NAME:-fisio_citas}
+    ports:
+      - "127.0.0.1:${FISIO_DB_PORT:-55434}:5432"
+    volumes:
+      - jgr_fisio_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  jgr_fisio_postgres_data:

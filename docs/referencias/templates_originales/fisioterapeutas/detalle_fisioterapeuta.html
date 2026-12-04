@@ -1,0 +1,206 @@
+
+{% extends "fisioterapeutas/base_fisioterapeutas.html" %}
+
+{% block titulo %}Detalle del fisioterapeuta{% endblock %}
+
+{% block contenido %}
+
+<div class="mb-7 flex flex-wrap items-start justify-between gap-4">
+
+    <div>
+        <p class="text-sm font-semibold text-emerald-700">
+            Perfil profesional #{{ fisioterapeuta.pk }}
+        </p>
+
+        <h1 class="mt-2 text-3xl font-bold text-blue-950">
+            {{ fisioterapeuta.usuario.usuario.get_full_name|default:fisioterapeuta.usuario.usuario.username }}
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            {{ fisioterapeuta.especialidad|default:"Especialidad no registrada" }}
+        </p>
+    </div>
+
+    <!-- ACCIONES DEL FISIOTERAPEUTA -->
+    <div class="flex flex-wrap gap-3">
+
+        <a
+            href="{% url 'fisioterapeutas:horario_fisioterapeuta' fisioterapeuta.pk %}"
+            class="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
+        >
+            Ver horario
+        </a>
+
+        {% if puede_gestionar %}
+
+            <a
+                href="{% url 'fisioterapeutas:editar_fisioterapeuta' fisioterapeuta.pk %}"
+                class="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+            >
+                Editar
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- INFORMACIÓN PROFESIONAL -->
+<section class="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
+
+    <h2 class="mb-5 text-lg font-semibold text-blue-900">
+        Información profesional
+    </h2>
+
+    <dl class="grid gap-5 sm:grid-cols-2">
+
+        <!-- ESPECIALIDAD -->
+        <div>
+            <dt class="text-sm text-slate-500">
+                Especialidad
+            </dt>
+
+            <dd class="mt-1 font-medium">
+                {{ fisioterapeuta.especialidad|default:"Sin registrar" }}
+            </dd>
+        </div>
+
+        <!-- CÉDULA -->
+        <div>
+            <dt class="text-sm text-slate-500">
+                Cédula profesional
+            </dt>
+
+            <dd class="mt-1 font-medium">
+                {{ fisioterapeuta.cedula_profesional|default:"Sin registrar" }}
+            </dd>
+        </div>
+
+        <!-- ESTADO -->
+        <div>
+            <dt class="text-sm text-slate-500">
+                Estado
+            </dt>
+
+            <dd class="mt-1 font-medium">
+                {% if fisioterapeuta.activo %}
+                    Activo
+                {% else %}
+                    Inactivo
+                {% endif %}
+            </dd>
+        </div>
+
+        <!-- FECHA DE REGISTRO -->
+        <div>
+            <dt class="text-sm text-slate-500">
+                Fecha de registro
+            </dt>
+
+            <dd class="mt-1 font-medium">
+                {{ fisioterapeuta.fecha_registro|date:"d/m/Y" }}
+            </dd>
+        </div>
+
+        <!-- CONTACTO -->
+        {% if ver_contacto %}
+
+            <div>
+                <dt class="text-sm text-slate-500">
+                    Correo
+                </dt>
+
+                <dd class="mt-1 font-medium">
+                    {{ fisioterapeuta.usuario.usuario.email|default:"Sin registrar" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt class="text-sm text-slate-500">
+                    Teléfono
+                </dt>
+
+                <dd class="mt-1 font-medium">
+                    {{ fisioterapeuta.usuario.telefono|default:"Sin registrar" }}
+                </dd>
+            </div>
+
+        {% endif %}
+
+        <!-- DESCRIPCIÓN -->
+        <div class="sm:col-span-2">
+            <dt class="text-sm text-slate-500">
+                Descripción
+            </dt>
+
+            <dd class="mt-2 whitespace-pre-line text-sm leading-7">
+                {{ fisioterapeuta.descripcion|default:"Sin descripción registrada" }}
+            </dd>
+        </div>
+
+    </dl>
+
+</section>
+
+<!-- ACTIVAR / DESACTIVAR -->
+{% if puede_desactivar %}
+
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+
+        <h2 class="font-semibold text-blue-900">
+            Estado de la cuenta
+        </h2>
+
+        <p class="mt-2 text-sm text-slate-500">
+            La desactivación mantiene el historial,
+            pero bloquea el acceso y las nuevas reservas.
+        </p>
+
+        <form
+            method="post"
+            action="{% url 'fisioterapeutas:cambiar_estado_fisioterapeuta' fisioterapeuta.pk %}"
+            class="mt-4"
+        >
+
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                class="rounded-xl px-5 py-3 text-sm font-semibold text-white {% if fisioterapeuta.activo %}bg-red-700{% else %}bg-emerald-700{% endif %}"
+            >
+                {% if fisioterapeuta.activo %}
+                    Desactivar fisioterapeuta
+                {% else %}
+                    Reactivar fisioterapeuta
+                {% endif %}
+            </button>
+
+        </form>
+
+    </section>
+
+{% endif %}
+
+<!-- NAVEGACIÓN INFERIOR -->
+{% if request.GET.desde == "reportes" %}
+
+    <a
+        href="{% url 'reportes:reporte_fisioterapeutas' %}{% if request.GET.buscar %}?buscar={{ request.GET.buscar|urlencode }}{% endif %}"
+        class="mt-7 inline-block text-sm font-semibold text-blue-700 hover:underline"
+    >
+        ← Volver al reporte de fisioterapeutas
+    </a>
+
+{% else %}
+
+    <a
+        href="{% url 'fisioterapeutas:lista_fisioterapeutas' %}"
+        class="mt-7 inline-block text-sm font-semibold text-blue-700 hover:underline"
+    >
+        Volver al directorio
+    </a>
+
+{% endif %}
+
+{% endblock %}

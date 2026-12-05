@@ -1,0 +1,35 @@
+# Public validation resources
+
+Generated reproducibly by `frontend/tests/generate-password-data.py`, using only Python standard library, without importing or running Django.
+
+- `common-passwords.js`: complete normalized corpus from the installed Django distribution `django/contrib/auth/common-passwords.txt.gz`. Django attributes the list (20,000 common passwords) to Royce Williams: https://gist.github.com/roycewilliams/226886fd01572964e1431ac8afc999ce . These are public weak-password examples, NOT user credentials.
+- `python-unicode.js`: Unicode ranges for Python `str.isdigit`, `str.isalnum` (plus underscore for regular-expression word characters) and `str.isspace`; Unicode version stored in the resource. Derived using Python's standard-library Unicode database.
+- Validation logic adapted from Django `django/contrib/auth/password_validation.py` and Python standard-library `difflib.SequenceMatcher.quick_ratio`. The latter computes an upper bound from multiset character counts, not edit distance.
+
+Django license (BSD-3-Clause):
+
+Copyright (c) Django Software Foundation and individual contributors.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of Django nor the names of its contributors may be used to
+   endorse or promote products derived from this software without specific prior
+   written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

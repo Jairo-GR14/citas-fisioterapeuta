@@ -1,0 +1,28 @@
+.auth-page { max-width: 66rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem); color: #292524; }
+.auth-heading { margin-bottom: 2rem; }
+.auth-brand { display: inline-flex; align-items: center; gap: .5rem; color: #115e59; font-size: 1.3rem; font-weight: 750; }
+.auth-eyebrow { margin: 1.5rem 0 .5rem; color: #115e59; font-size: .8rem; font-weight: 650; }
+.auth-heading h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: .4rem 0; line-height: 1.2; }
+.auth-heading > p:last-child, .auth-intro, .auth-demo > p { color: #57534e; line-height: 1.65; }
+.auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.25rem, 4vw, 3rem); align-items: start; }
+.auth-login-card { padding: clamp(1.2rem, 3vw, 2rem); min-width: 0; }
+.auth-page h2 { font-size: 1.2rem; margin: 0 0 .65rem; font-weight: 700; }
+.auth-intro { font-size: .85rem; margin-bottom: 1.5rem; }
+.auth-fields { display: grid; gap: 1.3rem; }
+.auth-toggle { display: block; margin: .6rem 0 0 auto; background: transparent; border: 0; color: #115e59; font: inherit; font-size: .8rem; font-weight: 650; cursor: pointer; padding: .4rem; text-decoration: underline; text-underline-offset: .2rem; }
+.auth-submit { width: 100%; margin-top: 1.6rem; }
+.auth-status { min-height: 1.5rem; font-size: .8rem; line-height: 1.5; margin: .75rem 0 0; color: #57534e; }
+.auth-demo { min-width: 0; padding-top: .5rem; }
+.auth-demo > p { font-size: .875rem; }
+.auth-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 1.25rem 0; }
+.auth-account { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; padding: 1rem; border: 1px solid #d6d3d1; background: #fff; border-radius: .9rem; color: #292524; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.auth-account strong { font-size: .85rem; color: #115e59; }
+.auth-account span { font-size: .75rem; overflow-wrap: anywhere; }
+.auth-account:hover:not(:disabled) { background: #f0fdfa; border-color: #0f766e; }
+.auth-page button:focus-visible, .auth-error-summary:focus { outline: 3px solid #0f766e; outline-offset: 3px; }
+.auth-page button:disabled { opacity: .65; cursor: wait; }
+.auth-public-password { overflow-wrap: anywhere; }
+.auth-public-password code { color: #115e59; font-weight: 700; }
+.auth-error-summary { background: #fff1f2; border: 1px solid #be123c; color: #9f1239; border-radius: .7rem; padding: .9rem; margin-bottom: 1.25rem; font-size: .875rem; }
+@media (max-width: 700px) { .auth-grid { grid-template-columns: 1fr; } }
+@media (max-width: 360px) { .auth-accounts { grid-template-columns: 1fr; } }

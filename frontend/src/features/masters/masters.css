@@ -1,0 +1,35 @@
+.masters-page { max-width: 1160px; width: 100%; min-width: 0; margin-inline: auto; color: #292524; }
+.masters-heading { margin-bottom: 1.5rem; }
+.masters-heading h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 750; overflow-wrap: anywhere; }
+.masters-heading p, .masters-note { color: #57534e; line-height: 1.6; }
+.masters-eyebrow { color: #0f766e !important; font-weight: 700; }
+.masters-page a { color: #0f766e; text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }
+.masters-page a:focus-visible, .masters-page button:focus-visible, .masters-table-scroll:focus-visible, .masters-search input:focus-visible { outline: 3px solid #0f766e; outline-offset: 3px; }
+.masters-toolbar, .masters-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; }
+.masters-toolbar { justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+.masters-search { flex: 1 1 24rem; }
+.masters-search label { display: block; font-weight: 650; margin-bottom: .5rem; }
+.masters-search input { min-width: 0; flex: 1 1 12rem; padding: .7rem; border: 1px solid #78716c; border-radius: .65rem; background: white; }
+.masters-link-button { display: inline-flex; padding: .8rem 1rem; border: 1px solid #0f766e; border-radius: .7rem; }
+.masters-table-scroll { overflow-x: auto; max-width: 100%; margin-block: 1rem; border: 1px solid #d6d3d1; border-radius: .8rem; background: white; }
+.masters-table { width: 100%; border-collapse: collapse; text-align: left; }
+.masters-table caption { text-align: left; padding: 1rem; color: #57534e; }
+.masters-table th, .masters-table td { padding: 1rem; border-top: 1px solid #e7e5e4; vertical-align: top; overflow-wrap: anywhere; min-width: 8rem; }
+.masters-table thead { background: #f5f5f4; }
+.masters-table .masters-actions { min-width: 9rem; }
+.masters-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; margin-block: 1.5rem; }
+.masters-details dt { font-weight: 650; color: #57534e; }
+.masters-details dd { margin: .3rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.masters-text { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 1rem; }
+.masters-confirm { border: 1px solid #a8a29e; border-radius: .8rem; padding: 1rem; margin-block: 1.3rem; }
+.masters-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-block: 1.5rem; }
+.masters-wide { grid-column: 1 / -1; }
+.masters-form-actions { justify-content: flex-end; }
+.masters-error-summary { padding: 1rem; border: 2px solid #b91c1c; border-radius: .6rem; margin-block: 1rem; }
+.masters-error-summary button { color: #991b1b; text-decoration: underline; text-align: left; cursor: pointer; padding: .4rem; }
+.masters-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  .masters-form-grid, .masters-details { grid-template-columns: minmax(0, 1fr); }
+  .masters-table th, .masters-table td { padding: .75rem; }
+  .masters-form-actions > button { flex: 1 1 12rem; }
+}

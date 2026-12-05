@@ -1,0 +1,65 @@
+import { validateLogin } from '../../domain/schemas/login.js';
+import { AppError } from '../../domain/errors.js';
+import { deriveDashboard } from '../../domain/dashboard.js';
+import { createMasterUseCases } from './create-master-services.js';
+import { createAppointmentUseCases } from './create-appointment-services.js';
+import { createClinicalUseCases } from './create-clinical-services.js';
+import { createCompletionUseCases } from './create-completion-services.js';
+
+/** @param {{sessionRepository: import('../ports/repositories.js').SessionRepository,
+ * dashboardRepository: import('../ports/repositories.js').DashboardRepository}} dependencies */
+export function createUseCases({ sessionRepository, dashboardRepository, ...masterDependencies }) {
+  // Generation changes on invocation, not completion: invalidate in-flight reads
+  // even while the asynchronous logout/login operation is still pending.
+  let generation = 0;
+  return Object.freeze({
+    ...(masterDependencies.completionRepository && masterDependencies.masterContextRepository ? createCompletionUseCases({
+      ...masterDependencies, sessionRepository, getGeneration: () => generation,
+    }) : {}),
+    ...(masterDependencies.clinicalRepository && masterDependencies.masterContextRepository ? createClinicalUseCases({
+      ...masterDependencies, sessionRepository, getGeneration: () => generation,
+    }) : {}),
+    ...(masterDependencies.appointmentRepository && masterDependencies.masterContextRepository ? createAppointmentUseCases({
+      ...masterDependencies, sessionRepository, getGeneration: () => generation,
+    }) : {}),
+    ...(masterDependencies.masterContextRepository ? createMasterUseCases({
+      ...masterDependencies, sessionRepository, getGeneration: () => generation,
+    }) : {}),
+    async login(input) {
+      generation++;
+      const result = validateLogin(input);
+      if (!result.valid) throw new AppError('VALIDATION_ERROR', 'Revisa los campos.', result.errors);
+      return sessionRepository.login(result.values);
+    },
+    async logout() {
+      generation++;
+      return sessionRepository.logout();
+    },
+    async getSession() {
+      return sessionRepository.getSession();
+    },
+    async getDashboard({ scenario = 'default' } = {}) {
+      const requestedGeneration = generation;
+      const session = await sessionRepository.getSession();
+      if (!session) throw new AppError('UNAUTHENTICATED', 'Inicia sesión para consultar el panel.');
+      if (!['default', 'empty', 'error'].includes(scenario)) {
+        throw new AppError('VALIDATION_ERROR', 'Escenario de demostración no válido.');
+      }
+      const assertCurrent = async () => {
+        const current = await sessionRepository.getSession();
+        if (requestedGeneration !== generation || !current || current.user.id !== session.user.id) {
+          throw new AppError('UNAUTHENTICATED', 'La sesión cambió. Vuelve a consultar el panel.');
+        }
+      };
+      let snapshot;
+      try {
+        snapshot = await dashboardRepository.getSnapshot(scenario);
+      } catch (error) {
+        await assertCurrent();
+        throw error;
+      }
+      await assertCurrent();
+      return deriveDashboard(snapshot, session.user, scenario);
+    },
+  });
+}

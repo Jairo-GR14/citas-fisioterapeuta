@@ -1,0 +1,25 @@
+.completion-page { max-width: 1050px; margin: 0 auto; display: grid; gap: 1.1rem; padding-bottom: 3rem; min-width: 0; }
+.completion-heading h1 { font-size: clamp(1.7rem, 4vw, 2.35rem); font-weight: 750; margin: .25rem 0 .5rem; }
+.completion-heading p { line-height: 1.5; }
+.completion-kicker { color: #0f766e; font-weight: 750; }
+.completion-heading .ui-alert { margin-top: 1rem; }
+.completion-page h2 { font-size: 1.25rem; font-weight: 750; margin: 0 0 .7rem; }
+.completion-page a { color: #0f766e; font-weight: 650; text-underline-offset: .2rem; }
+.completion-records { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+.completion-records > li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; border: 1px solid #e7e5e4; border-radius: .75rem; padding: 1rem; }
+.completion-records li strong { display: block; margin: .5rem 0; }
+.completion-records li p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.completion-form { display: grid; gap: .9rem; }
+.completion-form label { display: grid; gap: .35rem; font-weight: 600; }
+.completion-form input, .completion-form textarea, .completion-form select { width: 100%; font: inherit; padding: .65rem; border: 1px solid #78716c; border-radius: .55rem; background: white; color: #292524; }
+.completion-form textarea { resize: vertical; }
+.completion-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.completion-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.completion-note { color: #57534e; }
+.completion-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.completion-number { font-size: clamp(1.45rem,3vw,2rem); font-weight: 750; color: #0f766e; }
+.completion-states { display: grid; gap: .6rem; }
+.completion-states > div { display: flex; justify-content: space-between; padding: .55rem; border-bottom: 1px solid #e7e5e4; }
+.completion-page button:focus-visible,.completion-page a:focus-visible,.completion-page input:focus-visible,.completion-page textarea:focus-visible,.completion-page select:focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }
+@media(max-width:760px) { .completion-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width:460px) { .completion-metrics { grid-template-columns: 1fr; } }

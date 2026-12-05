@@ -1,0 +1,46 @@
+.dashboard-page { display: grid; gap: 1.5rem; min-width: 0; color: #292524; }
+.dashboard-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.dashboard-page h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 750; line-height: 1.25; margin: .35rem 0 .65rem; color: #134e4a; }
+.dashboard-page h2 { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+.dashboard-header p, .dashboard-section-heading > p:last-child { line-height: 1.7; max-width: 65ch; }
+.dashboard-eyebrow { color: #0f766e; font-size: .75rem; font-weight: 750; text-transform: uppercase; letter-spacing: .1em; }
+.dashboard-greeting { font-weight: 600; }
+.dashboard-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem; background: #f5f5f4; border: 1px solid #e7e5e4; border-radius: 1rem; font-size: .85rem; }
+.dashboard-scenario { display: grid; gap: .4rem; }
+.dashboard-scenario label { font-weight: 650; }
+.dashboard-scenario select { min-height: 2.75rem; width: 100%; padding: .55rem 2rem .55rem .7rem; border-radius: .6rem; border: 1px solid #78716c; background: white; color: #292524; font: inherit; }
+.dashboard-page select:focus-visible, .dashboard-table-scroll:focus-visible { outline: 3px solid #0f766e; outline-offset: 3px; }
+.dashboard-fixed-date { display: block; color: #57534e; font-size: .75rem; margin-top: .25rem; }
+.dashboard-content { display: grid; gap: 1.5rem; min-width: 0; }
+.dashboard-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1rem; }
+.dashboard-metric h2 { font-size: .85rem; color: #57534e; font-weight: 600; }
+.dashboard-metric-value { margin: .8rem 0 .5rem; color: #115e59; font-size: clamp(1.6rem, 2.7vw, 2rem); font-weight: 750; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.dashboard-metric-help { color: #57534e; font-size: .75rem; line-height: 1.65; }
+.dashboard-next, .dashboard-agenda { border: 1px solid #e7e5e4; border-radius: 1.25rem; background: white; min-width: 0; overflow: hidden; }
+.dashboard-next { padding: 1.4rem; border-top: 4px solid #0f766e; }
+.dashboard-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 1.2rem; margin: 1.25rem 0; }
+.dashboard-details dt { color: #57534e; font-size: .75rem; margin-bottom: .4rem; }
+.dashboard-details dd { margin: 0; font-size: .9rem; font-weight: 650; overflow-wrap: anywhere; }
+.dashboard-note { border-top: 1px solid #e7e5e4; padding-top: 1rem; font-size: .8rem; }
+.dashboard-section-heading { padding: 1.2rem 0; }
+.dashboard-agenda .dashboard-section-heading { padding: 1.4rem; }
+.dashboard-section-heading h2 { margin: .3rem 0; }
+.dashboard-section-heading > p:last-child { color: #57534e; font-size: .8rem; }
+.dashboard-table-hint { padding: 0 1.4rem .8rem; color: #57534e; font-size: .75rem; }
+.dashboard-table-scroll { overflow-x: auto; max-width: 100%; }
+.dashboard-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .8rem; }
+.dashboard-table caption { text-align: left; padding: .8rem 1.4rem; color: #57534e; font-size: .75rem; background: #fafaf9; }
+.dashboard-table thead { background: #f5f5f4; color: #57534e; }
+.dashboard-table th, .dashboard-table td { padding: 1rem 1.25rem; border-bottom: 1px solid #e7e5e4; vertical-align: middle; min-width: 120px; }
+.dashboard-table th { font-weight: 650; }
+.dashboard-table tbody tr:last-child > * { border-bottom: 0; }
+.dashboard-table tbody tr:hover { background: #f0fdfa; }
+.dashboard-table-time { display: block; color: #0f766e; margin-top: .3rem; }
+.dashboard-modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); list-style: none; margin: 0; padding: 0; gap: .8rem; }
+.dashboard-modules li { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: 1rem; background: white; border: 1px solid #e7e5e4; border-radius: 1rem; font-size: .85rem; }
+@media (max-width: 480px) {
+  .dashboard-page { gap: 1rem; }
+  .dashboard-toolbar { align-items: stretch; }
+  .dashboard-scenario { width: 100%; }
+  .dashboard-next, .dashboard-agenda .dashboard-section-heading { padding: 1rem; }
+}

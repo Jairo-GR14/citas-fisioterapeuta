@@ -8,6 +8,11 @@ urlpatterns = [
     # API JSON Juan: autenticacion, usuarios y permisos.
     path("api/v1/", include("usuarios.api_urls")),
 
+    # API JSON Salazar: pacientes, fisioterapeutas, horarios y citas.
+    path("api/v1/pacientes/", include("pacientes.api_urls")),
+    path("api/v1/fisioterapeutas/", include("fisioterapeutas.api_urls")),
+    path("api/v1/citas/", include("citas.api_urls")),
+
     # =====================================================
     # PÁGINA PRINCIPAL
     # =====================================================

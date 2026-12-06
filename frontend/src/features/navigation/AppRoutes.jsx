@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider.jsx';
+import { DATA_MODE } from '../../infrastructure/data-mode.js';
 import { LoginPage } from '../auth/LoginPage.jsx';
+import { UsersListPage, UsersCreatePage, UsersDetailPage } from '../users/UsersPages.jsx';
 import { DashboardPage } from '../dashboard/DashboardPage.jsx';
 import {
   PatientListPage, PatientDetailPage, PatientFormPage, PatientDeactivatePage,
@@ -16,8 +18,25 @@ import { Badge, Button, PageState, SharedComponentsPreview } from '../../shared/
 import { homeForSession, masterLinksForSession, appointmentLinksForSession, clinicalLinksForSession, completionLinksForSession, MASTER_ROUTES, APPOINTMENT_ROUTES, CLINICAL_ROUTES, COMPLETION_ROUTES, PANEL_ROUTES, PENDING_CAPABILITIES, routeAccess, routeTitle } from './routes.js';
 import './navigation.css';
 
+const API_MODE = DATA_MODE === 'api';
+const USERS_REAL_ROUTES = ['/usuarios', '/usuarios/nuevo', '/usuarios/:id'];
+const isRealUsersPath = (path) => USERS_REAL_ROUTES.some((pattern) => matchPath({ path: pattern, end: true }, path));
+
+function RealApiPendingPage({ title = 'Módulo pendiente de integración' }) {
+  const { session } = useAuth();
+  return (
+    <section className="nav-state">
+      <h1>{title}</h1>
+      <PageState kind="empty" title="Tu sesión de Django está activa"
+        description={`Conectado como ${session.user.displayName} (${session.user.role}). Esta pantalla aún no tiene API de datos reales. No se muestran ni se guardan datos ficticios bajo tu identidad real.`}
+      />
+    </section>
+  );
+}
+
+
 function BootstrapState() {
-  return <div className="nav-state" role="status"><PageState kind="loading" title="Preparando la sesión" description="Consultando la sesión de demostración en memoria." /></div>;
+  return <div className="nav-state" role="status"><PageState kind="loading" title="Preparando la sesión" description={API_MODE ? 'Consultando Django.' : 'Consultando la sesión de demostración en memoria.'} /></div>;
 }
 
 function SessionRedirect() {
@@ -73,7 +92,7 @@ function ApplicationLayout({ onLogout, loggingOut }) {
   const role = session.user.role;
   const roleLabel = ROLE_CATALOG.find((item) => item.value === role)?.label ?? 'Rol no reconocido';
   const newlyEnabled = new Set(['Agenda', 'Agenda propia', 'Agenda y disponibilidad', 'Agendar citas', 'Confirmar, reprogramar y cancelar', 'Reservar una cita', 'Mis citas', 'Reportes', 'Indicaciones y recetas', 'Mis indicaciones', 'Calificar atención']);
-  const pendingEntries = (PENDING_CAPABILITIES[role] ?? []).filter((item) => !newlyEnabled.has(item));
+  const pendingEntries = (PENDING_CAPABILITIES[role] ?? []).filter((item) => !newlyEnabled.has(item) && !(API_MODE && role === 'ADMINISTRADOR' && item === 'Usuarios y roles'));
 
   useEffect(() => {
     if (previousLocation.current === location.key) return;
@@ -110,21 +129,22 @@ function ApplicationLayout({ onLogout, loggingOut }) {
           <div className="nav-sidebar-heading"><p className="ui-eyebrow">Mi espacio</p><Badge tone="success">{roleLabel}</Badge></div>
           <nav aria-label="Navegación principal">
             <NavLink end to={homeForSession(session)}><span className="material-icons" aria-hidden="true">dashboard</span>Mi panel</NavLink>
-            {masterLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
-            {appointmentLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
-            {clinicalLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
-            {completionLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
+            {API_MODE && role === 'ADMINISTRADOR' && <NavLink to="/usuarios"><span className="material-icons" aria-hidden="true">manage_accounts</span>Usuarios y roles</NavLink>}
+            {!API_MODE && masterLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
+            {!API_MODE && appointmentLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
+            {!API_MODE && clinicalLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
+            {!API_MODE && completionLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
             <NavLink to="/componentes"><span className="material-icons" aria-hidden="true">widgets</span>Catálogo de interfaz</NavLink>
           </nav>
           <section aria-labelledby="pending-capabilities-title" className="nav-pending">
             <h2 id="pending-capabilities-title">Próximos módulos</h2>
             <p>Módulos adicionales o funcionalidades que todavía requieren API real.</p>
             <ul>{pendingEntries.map((label) => <li key={label}><span>{label}</span><Badge>Pendiente</Badge></li>)}
-              <li><span>API Django y persistencia real</span><Badge>Pendiente</Badge></li></ul>
+              <li><span>{API_MODE ? 'Módulos de gestión sin API real' : 'API Django y persistencia real'}</span><Badge>Pendiente</Badge></li></ul>
           </section>
           <div className="nav-logout">
             <Button variant="secondary" disabled={loggingOut} aria-busy={loggingOut} onClick={onLogout}>{loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}</Button>
-            <p>Sesión y cambios solo en memoria. Cerrar sesión conserva los cambios ficticios; recargar restablece los datos y cierra la sesión.</p>
+            <p>{API_MODE ? 'Tu sesión se gestiona con Django. Los módulos de gestión estarán disponibles tras integrar sus endpoints.' : 'Sesión y cambios solo en memoria. Cerrar sesión conserva los cambios ficticios; recargar restablece los datos y cierra la sesión.'}</p>
           </div>
         </aside>
         <div id="navigation-content" tabIndex={-1} className="nav-content">
@@ -150,6 +170,7 @@ export function AppRoutes() {
   const hasLayout = session && (
     Object.values(PANEL_ROUTES).includes(location.pathname)
     || ['/componentes', '/acceso-denegado'].includes(location.pathname)
+    || (API_MODE && isRealUsersPath(location.pathname))
     || [...MASTER_ROUTES, ...APPOINTMENT_ROUTES, ...CLINICAL_ROUTES, ...COMPLETION_ROUTES].some(({ path }) => matchPath(path, location.pathname))
   );
   async function handleLogout() {
@@ -169,37 +190,42 @@ export function AppRoutes() {
   }
   const layout = <ApplicationLayout onLogout={handleLogout} loggingOut={loggingOut} />;
   useEffect(() => {
-    document.title = `${routeTitle(location.pathname)} · FisioWeb`;
+    document.title = `${API_MODE && isRealUsersPath(location.pathname) ? 'Usuarios y roles' : routeTitle(location.pathname)} · FisioWeb`;
     (document.getElementById('navigation-content') ?? document.getElementById('public-content') ?? document.getElementById('navigation-route-start'))?.focus();
   }, [location.pathname]);
 
   return (
     <div className="nav-app">
       <a className="ui-skip-link" href={loading ? '#navigation-route-start' : hasLayout ? '#navigation-content' : '#public-content'}>Saltar al contenido principal</a>
-      <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>
-      {loggingOut && <p className="nav-operation" role="status">Cerrando sesión de demostración…</p>}
+      {API_MODE ? <div className="nav-demo-banner"><strong>Sesión Django real · Entorno local</strong><span>La autenticación utiliza la API de Juan; usuarios y roles ya tienen API; citas y módulos clínicos siguen pendientes.</span><span>No utilices expedientes de pacientes reales para probar.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
+      {loggingOut && <p className="nav-operation" role="status">{API_MODE ? 'Cerrando sesión Django…' : 'Cerrando sesión de demostración…'}</p>}
       {logoutError && <div className="nav-operation" role="alert">{logoutError} <Button variant="secondary" onClick={() => setLogoutError('')}>Cerrar aviso</Button></div>}
       <div id="navigation-route-start" tabIndex={-1}>
       <Routes>
         <Route path="/" element={<div id="public-content" tabIndex={-1}><PanelContent><SessionRedirect /></PanelContent></div>} />
         <Route path="/login" element={<div id="public-content" tabIndex={-1}><LoginRoute /></div>} />
         <Route element={<RequireSession>{layout}</RequireSession>}>
-          {Object.entries(PANEL_ROUTES).map(([role, path]) => <Route key={role} path={path} element={<RequireSession role={role}><PanelContent><DashboardPage /></PanelContent></RequireSession>} />)}
+          {Object.entries(PANEL_ROUTES).map(([role, path]) => <Route key={role} path={path} element={<RequireSession role={role}><PanelContent>{API_MODE ? <RealApiPendingPage title="Panel" /> : <DashboardPage />}</PanelContent></RequireSession>} />)}
+          {API_MODE && <>
+            <Route path="/usuarios" element={<RequireSession role="ADMINISTRADOR"><PanelContent><UsersListPage /></PanelContent></RequireSession>} />
+            <Route path="/usuarios/nuevo" element={<RequireSession role="ADMINISTRADOR"><PanelContent><UsersCreatePage /></PanelContent></RequireSession>} />
+            <Route path="/usuarios/:id" element={<RequireSession role="ADMINISTRADOR"><PanelContent><UsersDetailPage /></PanelContent></RequireSession>} />
+          </>}
           {MASTER_ROUTES.map(({ path, page, roles, mode }) => {
             const Page = MASTER_PAGES[page];
-            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent><Page mode={mode} /></PanelContent></RequireSession>} />;
+            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE ? <RealApiPendingPage title="Gestión pendiente de API" /> : <Page mode={mode} />}</PanelContent></RequireSession>} />;
           })}
           {APPOINTMENT_ROUTES.map(({ path, page, roles, mode }) => {
             const Page = APPOINTMENT_PAGES[page];
-            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent><Page mode={mode} /></PanelContent></RequireSession>} />;
+            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE ? <RealApiPendingPage title="Gestión pendiente de API" /> : <Page mode={mode} />}</PanelContent></RequireSession>} />;
           })}
           {CLINICAL_ROUTES.map(({ path, page, roles, mode }) => {
             const Page = CLINICAL_PAGES[page];
-            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent><Page mode={mode} /></PanelContent></RequireSession>} />;
+            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE ? <RealApiPendingPage title="Gestión pendiente de API" /> : <Page mode={mode} />}</PanelContent></RequireSession>} />;
           })}
           {COMPLETION_ROUTES.map(({ path, page, roles }) => {
             const Page = COMPLETION_PAGES[page];
-            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent><Page /></PanelContent></RequireSession>} />;
+            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE ? <RealApiPendingPage title="Módulo pendiente de API" /> : <Page />}</PanelContent></RequireSession>} />;
           })}
           <Route path="/componentes" element={<SharedComponentsPreview />} />
         </Route>

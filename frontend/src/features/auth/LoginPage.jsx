@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { LOGIN_SCHEMA, validateLogin } from '../../domain/schemas/login.js';
 import { DEMO_ACCOUNTS } from '../../infrastructure/mock/fixtures.js';
+import { DATA_MODE } from '../../infrastructure/data-mode.js';
 import { Alert, Button, Card, FormField, PageState } from '../../shared/ui/index.js';
 import { useAuth } from './AuthProvider.jsx';
 import './auth.css';
 
+const API_MODE = DATA_MODE === 'api';
 const panels = {
   ADMINISTRADOR: '/panel/administrador',
   RECEPCIONISTA: '/panel/recepcionista',
@@ -87,7 +89,11 @@ export function LoginPage() {
           ? 'Revisa los campos indicados antes de continuar.'
           : error.code === 'UNAUTHENTICATED'
             ? 'La sesión cambió. Puedes volver a iniciar sesión.'
-            : 'No se pudo iniciar la demostración. Inténtalo de nuevo.');
+            : error.code === 'NETWORK_ERROR'
+              ? 'No hay conexión con Django. Comprueba que esté ejecutándose en el puerto 8000.'
+              : error.code === 'BAD_RESPONSE'
+                ? 'La API devolvió una respuesta inesperada. Revisa la configuración de Vite.'
+                : 'No se pudo iniciar sesión. Inténtalo de nuevo.');
       setFocusTarget(LOGIN_SCHEMA.find((field) => fieldErrors[field.name])?.name ?? 'summary');
     } finally {
       inFlight.current = false;
@@ -96,17 +102,17 @@ export function LoginPage() {
   }
 
   if (session) return <Navigate to={panels[session.user.role] ?? '/acceso-denegado'} replace />;
-  if (loading && !submitting) return <PageState kind="loading" title="Preparando el acceso" description="Comprobando la sesión de demostración en memoria." />;
+  if (loading && !submitting) return <PageState kind="loading" title="Preparando el acceso" description={API_MODE ? 'Consultando la sesión real de Django.' : 'Comprobando la sesión de demostración en memoria.'} />;
   const disabled = loading || submitting;
   return (
     <main className="auth-page">
       <header className="auth-heading">
         <span className="auth-brand"><span className="material-icons" aria-hidden="true">spa</span> Fisio-Citas</span>
-        <p className="auth-eyebrow">Demostración local · Sin conexión a Django</p>
+        <p className="auth-eyebrow">{API_MODE ? 'Acceso real mediante Django · Prueba local' : 'Demostración local · Sin conexión a Django'}</p>
         <h1>Bienvenido de nuevo</h1>
-        <p>Explora el panel de cada rol con una cuenta ficticia.</p>
+        <p>{API_MODE ? 'Inicia sesión con una cuenta que exista en Django. Los módulos de gestión aún están pendientes de integrar.' : 'Explora el panel de cada rol con una cuenta ficticia.'}</p>
       </header>
-      <div className="auth-grid">
+      <div className={`auth-grid${API_MODE ? ' auth-grid--api' : ''}`}>
         <Card className="auth-login-card">
           <h2>Iniciar sesión</h2>
           <p className="auth-intro">Todos los campos son obligatorios.</p>
@@ -121,7 +127,7 @@ export function LoginPage() {
                     value={values[field.name]} onChange={onChange} onBlur={onBlur}
                     required={field.required} maxLength={field.max ?? undefined}
                     autoComplete={field.autocomplete} placeholder={field.placeholder}
-                    helperText={field.helperText} error={errors[field.name]} disabled={disabled}
+                    helperText={API_MODE ? (field.name === 'password' ? 'Contraseña de tu cuenta Django; no uses las credenciales demo.' : 'Usuario registrado en Django.') : field.helperText} error={errors[field.name]} disabled={disabled}
                     inputRef={(element) => { refs.current[field.name] = element; }}
                   />
                   {field.name === 'password' && (
@@ -134,12 +140,12 @@ export function LoginPage() {
               ))}
             </div>
             <Button type="submit" disabled={disabled} className="auth-submit">
-              {disabled ? 'Iniciando sesión…' : 'Entrar a la demostración'}
+              {disabled ? 'Iniciando sesión…' : API_MODE ? 'Iniciar sesión' : 'Entrar a la demostración'}
             </Button>
-            <p className="auth-status" role="status" aria-live="polite">{disabled ? 'Validando el acceso simulado…' : status}</p>
+            <p className="auth-status" role="status" aria-live="polite">{disabled ? (API_MODE ? 'Consultando Django…' : 'Validando el acceso simulado…') : status}</p>
           </form>
         </Card>
-        <aside className="auth-demo" aria-labelledby="demo-heading">
+        {!API_MODE && <aside className="auth-demo" aria-labelledby="demo-heading">
           <h2 id="demo-heading">Elige una cuenta de prueba</h2>
           <p>La selección solo rellena los campos; tú decides cuándo entrar.</p>
           <div className="auth-accounts">
@@ -156,7 +162,7 @@ export function LoginPage() {
             No uses credenciales reales. La sesión solo vive en memoria: recargar la página cierra sesión.
             No hay conexión a Django ni a una base de datos. Los permisos son una simulación de interfaz, no seguridad real.
           </Alert>
-        </aside>
+        </aside>}
       </div>
     </main>
   );

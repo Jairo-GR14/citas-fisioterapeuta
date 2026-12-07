@@ -1,6 +1,7 @@
 import { createUseCases } from '../application/use-cases/create-services.js';
 import { createMockRepositories } from '../infrastructure/mock/repositories.js';
 import { createDjangoSessionRepository } from '../infrastructure/api/session-repository.js';
+import { createServiceRepository } from '../infrastructure/api/services-repository.js';
 import { createSalazarRepository } from '../infrastructure/api/salazar-repository.js';
 import { DATA_MODE } from '../infrastructure/data-mode.js';
 import { AppError } from '../domain/errors.js';
@@ -15,6 +16,7 @@ export function createServices(options = {}) {
   return createUseCases({
     sessionRepository,
     salazarRepository: createSalazarRepository(sessionRepository),
+    serviceApiRepository: createServiceRepository(sessionRepository),
     dashboardRepository: {
       async getSnapshot() {
         throw new AppError('API_PENDING', 'Los datos del panel están pendientes de conectar con Django.');

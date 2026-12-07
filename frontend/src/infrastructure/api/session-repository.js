@@ -39,7 +39,11 @@ export function createDjangoSessionRepository({ fetchImpl = globalThis.fetch, ba
       // Disponibilidad usa {ok:false,error:"..."}; nunca propagar HTML de Django.
       const detail = payload?.error?.message ?? payload?.error;
       const message = typeof detail === 'string' ? detail : 'La solicitud no pudo completarse.';
-      throw new AppError(code, message);
+      const fields = payload?.error?.fieldErrors;
+      const fieldErrors = fields && typeof fields === 'object' && !Array.isArray(fields)
+        ? Object.fromEntries(Object.entries(fields).filter(([key, value]) =>
+          !['__proto__', 'constructor', 'prototype'].includes(key) && typeof value === 'string')) : {};
+      throw new AppError(code, message, fieldErrors);
     }
     return payload;
   }

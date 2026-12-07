@@ -37,10 +37,10 @@ export const MASTER_ROUTES = Object.freeze([
   { path: '/fisioterapeutas/:id', page: 'PhysiotherapistDetailPage', roles: ALL, api: true, title: 'Perfil del fisioterapeuta' },
   { path: '/fisioterapeutas/:id/editar', page: 'PhysiotherapistFormPage', roles: ADMIN, api: true, title: 'Editar fisioterapeuta', mode: 'edit' },
   { path: '/fisioterapeutas/:id/horarios', page: 'PhysiotherapistSchedulePage', roles: ALL, api: true, title: 'Jornadas de referencia' },
-  { path: '/servicios', page: 'ServiceListPage', roles: ALL, title: 'Servicios y precios' },
-  { path: '/servicios/nuevo', page: 'ServiceFormPage', mode: 'create', roles: ADMIN, title: 'Nuevo servicio' },
-  { path: '/servicios/:id', page: 'ServiceDetailPage', roles: ALL, title: 'Detalle del servicio' },
-  { path: '/servicios/:id/editar', page: 'ServiceFormPage', mode: 'edit', roles: ADMIN, title: 'Editar servicio' },
+  { path: '/servicios', page: 'ServiceListPage', api: true, roles: ALL, title: 'Servicios y precios' },
+  { path: '/servicios/nuevo', page: 'ServiceFormPage', api: true, mode: 'create', roles: ADMIN, title: 'Nuevo servicio' },
+  { path: '/servicios/:id', page: 'ServiceDetailPage', api: true, roles: ALL, title: 'Detalle del servicio' },
+  { path: '/servicios/:id/editar', page: 'ServiceFormPage', api: true, mode: 'edit', roles: ADMIN, title: 'Editar servicio' },
 ].map(Object.freeze));
 
 

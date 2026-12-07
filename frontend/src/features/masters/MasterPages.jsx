@@ -145,6 +145,7 @@ function MasterDetail({ kind }) {
     setMutation({ scope: result.scope, busy: true });
     try {
       if (kind === 'patient') await services.setPatientActive({ id, activo: !activeChange.active });
+      else if (kind === 'service') await services.setServiceActive({ id, activo: !activeChange.active });
       else await services.setPhysiotherapistActive({ id, activo: !activeChange.active,
         ...(!api && { expectedActive: activeChange.active }) });
       if (result.isCurrent()) {
@@ -162,13 +163,13 @@ function MasterDetail({ kind }) {
           {kind === 'patient' && role === 'ADMINISTRADOR' && result.data.item.activo
             && <Link to={`${config.path}/${id}/desactivar`}>Desactivar paciente</Link>}
           {kind === 'physio' && <Link to={`${config.path}/${id}/horarios`}>Ver jornadas de referencia</Link>}
-          {(kind === 'physio' || (api && kind === 'patient' && !result.data.item.activo)) && role === 'ADMINISTRADOR' && <Button variant="secondary" disabled={activeMutation?.busy}
+          {(kind === 'physio' || (api && (kind === 'service' || (kind === 'patient' && !result.data.item.activo)))) && role === 'ADMINISTRADOR' && <Button variant="secondary" disabled={activeMutation?.busy}
             onClick={() => { setMutation(null); setChange({ scope: result.scope, active: result.data.item.activo }); }}>
-            {result.data.item.activo ? 'Desactivar' : 'Reactivar'} {kind === 'patient' ? 'paciente' : 'profesional'}</Button>}
+            {result.data.item.activo ? 'Desactivar' : 'Reactivar'} {kind === 'service' ? 'servicio' : kind === 'patient' ? 'paciente' : 'profesional'}</Button>}
         </div>
         {activeChange && <section className="masters-confirm" aria-label="Confirmar cambio de estado">
           <h3>{activeChange.active ? 'Confirmar desactivación' : 'Confirmar reactivación'}</h3>
-          <p>El cambio afecta al acceso de la cuenta, sin borrar su historial. La desactivación se bloqueará si tiene citas activas o futuras.</p>
+          <p>{kind === 'service' ? 'El cambio afecta la disponibilidad del servicio para nuevas citas, sin borrar su historial.' : 'El cambio afecta al acceso de la cuenta, sin borrar su historial. La desactivación se bloqueará si tiene citas activas o futuras.'}</p>
           <div className="masters-actions"><Button variant="secondary" disabled={activeMutation?.busy} onClick={() => setChange(null)}>Conservar estado</Button>
             <Button disabled={activeMutation?.busy} onClick={confirmState}>{activeMutation?.busy ? 'Guardando…' : 'Confirmar cambio'}</Button></div>
         </section>}
@@ -206,7 +207,7 @@ function FormBody({ kind, edit, id, item }) {
   const config = MASTER_CONFIG[kind];
   const today = api ? clinicToday() : undefined;
   const rawSchema = schemas[kind][edit ? 1 : 0];
-  const schema = api ? rawSchema.map((field) => apiField(field, today)) : rawSchema;
+  const schema = api ? rawSchema.filter((field) => !(kind === 'service' && edit && field.name === 'activo')).map((field) => apiField(field, today)) : rawSchema;
   const validate = schemas[kind][edit ? 3 : 2];
   const [initial] = useState(() => formValues(schema, api && item?.contacto && kind === 'physio'
     ? { ...item, email: item.contacto.email, telefono: item.contacto.telefono } : item));
@@ -242,7 +243,7 @@ function FormBody({ kind, edit, id, item }) {
     event.preventDefault();
     if (lock.current) return;
     setFailure(null); setSuccess(false);
-    const checked = validate(values, { isEdit: edit, today });
+    const checked = validate(api && kind === 'service' && edit ? { ...values, activo: item.activo } : values, { isEdit: edit, today });
     checked.values = clearPasswords(checked.values);
     if (!checked.valid) { showErrors(checked.errors); return; }
     lock.current = true; setBusy(true); setErrors({});
@@ -250,6 +251,10 @@ function FormBody({ kind, edit, id, item }) {
     // In particular ServiceInput uses precio_base, not normalized precioBaseCents.
     const data = api && edit ? changedFields(values, initial) : { ...values };
     try {
+      if (api && kind === 'service' && edit && Object.keys(data).length === 0) {
+        navigate(cancel, { replace: true, state: { masterSuccess: 'No hay cambios que guardar.' } });
+        return;
+      }
       const saved = await services[edit ? config.update : config.create]({ ...(edit ? { id } : {}), data });
       if (guard.isCurrent()) {
         setValues((v) => clearPasswords(v)); setSuccess(true);

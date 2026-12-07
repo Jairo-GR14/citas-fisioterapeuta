@@ -18,6 +18,7 @@ export function createUseCases({ sessionRepository, dashboardRepository, ...mast
     ...(masterDependencies.salazarRepository
       ? { ...masterDependencies.salazarRepository }
       : {}),
+    ...(masterDependencies.serviceApiRepository ?? {}),
     ...(masterDependencies.completionRepository && masterDependencies.masterContextRepository ? createCompletionUseCases({
       ...masterDependencies, sessionRepository, getGeneration: () => generation,
     }) : {}),

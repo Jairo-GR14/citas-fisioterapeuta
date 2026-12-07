@@ -8,31 +8,37 @@ export function createDjangoSessionRepository({ fetchImpl = globalThis.fetch, ba
   if (basePath !== '/api/v1') throw new TypeError('La API debe usar la ruta relativa /api/v1.');
   let csrfToken = null;
 
-  async function request(path, { method = 'GET', body, csrf = false } = {}) {
+  async function request(path, { method = 'GET', body, signal } = {}) {
     const headers = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    if (csrf) {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
       if (!csrfToken) await updateCsrf();
       headers['X-CSRFToken'] = csrfToken;
     }
     let response;
     try {
       response = await fetchImpl(`${basePath}${path}`, {
-        method, credentials: 'same-origin', headers,
+        method, credentials: 'same-origin', headers, signal,
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
-    } catch {
+    } catch (error) {
+      if (error?.name === 'AbortError') throw error;
       throw new AppError('NETWORK_ERROR', 'No se pudo conectar con Django. Comprueba que el servidor esté activo.');
     }
     let payload;
     try {
       payload = await response.json();
-    } catch {
-      throw new AppError('BAD_RESPONSE', 'La API no devolvió JSON válido. Comprueba el proxy de Vite.');
+    } catch (error) {
+      if (error?.name === 'AbortError') throw error;
+      if (response.ok) throw new AppError('BAD_RESPONSE', 'La API no devolvió JSON válido. Comprueba el proxy de Vite.');
     }
     if (!response.ok) {
-      const code = payload?.error?.code ?? (response.status === 401 ? 'UNAUTHENTICATED' : 'API_ERROR');
-      const message = typeof payload?.error?.message === 'string' ? payload.error.message : 'La solicitud no pudo completarse.';
+      const byStatus = { 400: 'VALIDATION_ERROR', 401: 'UNAUTHENTICATED', 403: 'FORBIDDEN',
+        404: 'NOT_FOUND', 409: 'CONFLICT', 422: 'VALIDATION_ERROR', 429: 'RATE_LIMITED' };
+      const code = payload?.error?.code ?? byStatus[response.status] ?? 'API_ERROR';
+      // Disponibilidad usa {ok:false,error:"..."}; nunca propagar HTML de Django.
+      const detail = payload?.error?.message ?? payload?.error;
+      const message = typeof detail === 'string' ? detail : 'La solicitud no pudo completarse.';
       throw new AppError(code, message);
     }
     return payload;
@@ -61,10 +67,11 @@ export function createDjangoSessionRepository({ fetchImpl = globalThis.fetch, ba
   }
 
   return {
+    request,
     async login({ username, password }) {
       await updateCsrf();
       const payload = await request('/auth/login/', {
-        method: 'POST', csrf: true, body: { username, password },
+        method: 'POST', body: { username, password },
       });
       // Django rota el token en el login; conservar el nuevo valor.
       if (typeof payload?.csrfToken === 'string') csrfToken = payload.csrfToken;
@@ -74,7 +81,7 @@ export function createDjangoSessionRepository({ fetchImpl = globalThis.fetch, ba
       try {
         // Recuperarlo antes de cerrar: otra pestaña pudo haber rotado la cookie.
         await updateCsrf();
-        await request('/auth/logout/', { method: 'POST', csrf: true });
+        await request('/auth/logout/', { method: 'POST' });
       } finally {
         csrfToken = null;
       }

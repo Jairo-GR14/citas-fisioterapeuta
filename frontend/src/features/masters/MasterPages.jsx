@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { services } from '../../di/container.js';
+import { DATA_MODE } from '../../infrastructure/data-mode.js';
 import { PATIENT_CREATE_SCHEMA, PATIENT_EDIT_SCHEMA, validatePatientCreate, validatePatientEdit } from '../../domain/schemas/patients.js';
 import { PHYSIOTHERAPIST_CREATE_SCHEMA, PHYSIOTHERAPIST_EDIT_SCHEMA, validatePhysiotherapistCreate, validatePhysiotherapistEdit } from '../../domain/schemas/physiotherapists.js';
 import { SERVICE_SCHEMA, validateServiceInput } from '../../domain/schemas/services.js';
 import { Alert, Badge, Button, Card, FormField, PageState } from '../../shared/ui/index.js';
 import { useAuth } from '../auth/AuthProvider.jsx';
-import { MASTER_CONFIG, canManage, fieldProps, formValues, clearPasswords, money, errorPresentation } from './presentation.js';
+import { MASTER_CONFIG, canManage, canOpenProfessional, professionalContact, canWriteSchedule, clinicToday, apiField, changedFields, fieldProps, formValues, clearPasswords, money, errorPresentation } from './presentation.js';
 import './masters.css';
 
 const ACCOUNT_NOTICE = 'Alta simulada: no crea un acceso nuevo ni envía credenciales. No uses contraseñas reales.';
 const SCHEDULE_NOTICE = 'Jornadas de referencia; no indica turnos reservables. La disponibilidad de citas está fuera de alcance.';
+const api = DATA_MODE === 'api';
 
 // Each render scope belongs to one identity/resource. Both errors and successes
 // are discarded after replacement/unmount, independently of repository guards.
@@ -47,9 +49,9 @@ function Shell({ title, children, referenceDate }) {
   const noticeRef = useRef(null);
   useEffect(() => { if (notice) noticeRef.current?.focus(); }, [notice, location.key]);
   return <section className="masters-page" aria-label={title}>
-    <header className="masters-heading"><p className="masters-eyebrow">Gestión · demostración</p><h1>{title}</h1>
-      <p>Datos ficticios en memoria hasta recargar. No conectado a una API.</p>
-      {referenceDate && <p>Fecha de referencia ficticia: <time dateTime={referenceDate}>{referenceDate}</time></p>}
+    <header className="masters-heading"><p className="masters-eyebrow">{api ? 'Gestión · Django' : 'Gestión · demostración'}</p><h1>{title}</h1>
+      {!api && <p>Datos ficticios en memoria hasta recargar. No conectado a una API.</p>}
+      {!api && referenceDate && <p>Fecha de referencia ficticia: <time dateTime={referenceDate}>{referenceDate}</time></p>}
     </header>{notice && <div role="status" tabIndex={-1} ref={noticeRef}><Alert tone="success">{notice}</Alert></div>}{children}
   </section>;
 }
@@ -79,7 +81,7 @@ function MasterList({ kind }) {
       <form className="masters-search" onSubmit={(e) => { e.preventDefault(); setQuery(search.trim()); }}>
         <label htmlFor={`masters-search-${kind}`}>Buscar {config.title.toLowerCase()}</label>
         <div className="masters-actions"><input id={`masters-search-${kind}`} type="search" value={search}
-          onChange={(e) => setSearch(e.target.value)} />
+          maxLength={api ? 120 : undefined} onChange={(e) => setSearch(e.target.value)} />
           <Button type="submit">Buscar</Button><Button variant="secondary" onClick={() => { setSearch(''); setQuery(''); }}>Limpiar</Button></div>
         <p className="masters-note">{kind === 'patient' ? 'Nombre, apellidos, usuario, correo o teléfono.'
           : kind === 'physio' ? 'Nombre, apellidos, especialidad o cédula.' : 'Nombre o descripción.'}</p>
@@ -91,7 +93,7 @@ function MasterList({ kind }) {
       : !result.data.items.length ? <PageState kind="empty" title={query ? 'Sin coincidencias' : 'Sin registros'}
         description={query ? 'Prueba otra búsqueda entre los registros que puedes consultar.' : 'Todavía no hay registros visibles para tu cuenta.'} />
         : <div className="masters-table-scroll" role="region" aria-label={`Listado de ${config.title}`} tabIndex={0}>
-          <table className="masters-table"><caption>{config.title} · datos ficticios</caption>
+          <table className="masters-table"><caption>{config.title}{!api && ' · datos ficticios'}</caption>
             <thead><tr><th scope="col">Nombre</th><th scope="col">{kind === 'patient' ? 'Contacto' : kind === 'physio' ? 'Información profesional' : 'Precio base y duración'}</th>
               <th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
             <tbody>{result.data.items.map((item) => <tr key={item.id}>
@@ -100,25 +102,29 @@ function MasterList({ kind }) {
                 : kind === 'physio' ? <>{item.especialidad || 'Sin especialidad'}<br />Cédula: {item.cedula_profesional || 'Sin registrar'}</>
                   : <>{money(item.precioBaseCents)} MXN<br />{item.duracion_minutos} minutos</>}</td>
               <td><Status active={item.activo} /></td><td><div className="masters-actions">
-                <Link to={`${config.path}/${item.id}`}>Ver detalle<span className="masters-sr-only"> de {item.displayName || item.nombre}</span></Link>
-                {kind === 'physio' && <Link to={`${config.path}/${item.id}/horarios`}>Ver jornadas<span className="masters-sr-only"> de {item.displayName}</span></Link>}
+                {kind !== 'physio' || canOpenProfessional(DATA_MODE, session?.user, item.id) ? <>
+                  <Link to={`${config.path}/${item.id}`}>Ver detalle<span className="masters-sr-only"> de {item.displayName || item.nombre}</span></Link>
+                  {kind === 'physio' && <Link to={`${config.path}/${item.id}/horarios`}>Ver jornadas<span className="masters-sr-only"> de {item.displayName}</span></Link>}
+                </> : 'Solo directorio'}
               </div></td></tr>)}</tbody></table></div>}
   </Shell>;
 }
 
-function Details({ kind, item, role }) {
+function Details({ kind, item, user }) {
+  const role = user?.role;
+  const contact = kind === 'physio' && professionalContact(item, user);
   const rows = kind === 'patient' ? [
     ['Usuario', item.username], ['Correo', item.email], ['Teléfono', item.telefono],
     ['Fecha de nacimiento', item.fecha_nacimiento], ['Dirección', item.direccion],
     ['Contacto de emergencia', item.contacto_emergencia], ['Teléfono de emergencia', item.telefono_emergencia],
   ] : kind === 'physio' ? [['Especialidad', item.especialidad], ['Cédula profesional', item.cedula_profesional],
     ['Descripción', item.descripcion], ['Fecha de registro', item.fecha_registro],
-    ...(Object.hasOwn(item, 'email') ? [['Correo', item.email], ['Teléfono', item.telefono]] : [])]
+    ...(contact ? [['Correo', contact.email], ['Teléfono', contact.telefono]] : [])]
     : [['Descripción', item.descripcion], ['Precio base estimado', `${money(item.precioBaseCents)} MXN`],
       ['Duración de sesión', `${item.duracion_minutos} minutos`]];
   return <><dl className="masters-details">{rows.map(([label, value]) => <div key={label}>
     <dt>{label}</dt><dd>{value || 'Sin registrar'}</dd></div>)}</dl>
-    {kind === 'patient' && ['FISIOTERAPEUTA', 'PACIENTE'].includes(role) && Object.hasOwn(item, 'antecedentes_medicos')
+    {!api && kind === 'patient' && ['FISIOTERAPEUTA', 'PACIENTE'].includes(role) && Object.hasOwn(item, 'antecedentes_medicos')
       && <section><h2>Antecedentes médicos autorizados</h2><p className="masters-text">{item.antecedentes_medicos || 'Sin antecedentes registrados.'}</p></section>}
     {kind === 'patient' && role === 'ADMINISTRADOR' && <Alert tone="info">El acceso administrativo a antecedentes médicos permanece bloqueado.</Alert>}
   </>;
@@ -138,7 +144,9 @@ function MasterDetail({ kind }) {
     lock.current = true;
     setMutation({ scope: result.scope, busy: true });
     try {
-      await services.setPhysiotherapistActive({ id, activo: !activeChange.active, expectedActive: activeChange.active });
+      if (kind === 'patient') await services.setPatientActive({ id, activo: !activeChange.active });
+      else await services.setPhysiotherapistActive({ id, activo: !activeChange.active,
+        ...(!api && { expectedActive: activeChange.active }) });
       if (result.isCurrent()) {
         setChange(null); setMutation({ scope: result.scope, success: 'Estado actualizado correctamente.' }); result.retry();
       }
@@ -148,15 +156,15 @@ function MasterDetail({ kind }) {
   return <Shell title={`Detalle de ${config.singular}`} referenceDate={result.data?.referenceDate}>
     {result.loading ? <PageState kind="loading" /> : result.error ? <Failure error={result.error} retry={result.retry} back={role === 'PACIENTE' && kind === 'patient' ? '/' : config.path} />
       : <Card><h2>{result.data.item.displayName || result.data.item.nombre}</h2><Status active={result.data.item.activo} />
-        <Details kind={kind} item={result.data.item} role={role} />
+        <Details kind={kind} item={result.data.item} user={result.session?.user} />
         <div className="masters-actions">
           {canManage(kind, role) && <Link to={`${config.path}/${id}/editar`}>Editar datos</Link>}
           {kind === 'patient' && role === 'ADMINISTRADOR' && result.data.item.activo
             && <Link to={`${config.path}/${id}/desactivar`}>Desactivar paciente</Link>}
           {kind === 'physio' && <Link to={`${config.path}/${id}/horarios`}>Ver jornadas de referencia</Link>}
-          {kind === 'physio' && role === 'ADMINISTRADOR' && <Button variant="secondary" disabled={activeMutation?.busy}
+          {(kind === 'physio' || (api && kind === 'patient' && !result.data.item.activo)) && role === 'ADMINISTRADOR' && <Button variant="secondary" disabled={activeMutation?.busy}
             onClick={() => { setMutation(null); setChange({ scope: result.scope, active: result.data.item.activo }); }}>
-            {result.data.item.activo ? 'Desactivar profesional' : 'Reactivar profesional'}</Button>}
+            {result.data.item.activo ? 'Desactivar' : 'Reactivar'} {kind === 'patient' ? 'paciente' : 'profesional'}</Button>}
         </div>
         {activeChange && <section className="masters-confirm" aria-label="Confirmar cambio de estado">
           <h3>{activeChange.active ? 'Confirmar desactivación' : 'Confirmar reactivación'}</h3>
@@ -168,7 +176,7 @@ function MasterDetail({ kind }) {
         {activeMutation?.error && <><Failure error={activeMutation.error} />
           {activeMutation.error.code === 'CONFLICT' && <Button variant="secondary"
             onClick={() => { setChange(null); setMutation(null); result.retry(); }}>Actualizar datos antes de confirmar de nuevo</Button>}</>}
-        {kind === 'patient' && <p className="masters-note">Historial clínico completo: pendiente, fuera de estos módulos.</p>}
+        {kind === 'patient' && <p className="masters-note">Esta ficha contiene los datos generales del paciente, no su expediente clínico completo.</p>}
       </Card>}
     <p><Link to={kind === 'patient' && role === 'PACIENTE' ? '/' : config.path}>Volver {kind === 'patient' && role === 'PACIENTE' ? 'a mi panel' : 'al listado'}</Link></p>
   </Shell>;
@@ -196,9 +204,13 @@ function MasterForm({ kind, mode = 'create' }) {
 }
 function FormBody({ kind, edit, id, item }) {
   const config = MASTER_CONFIG[kind];
-  const schema = schemas[kind][edit ? 1 : 0];
+  const today = api ? clinicToday() : undefined;
+  const rawSchema = schemas[kind][edit ? 1 : 0];
+  const schema = api ? rawSchema.map((field) => apiField(field, today)) : rawSchema;
   const validate = schemas[kind][edit ? 3 : 2];
-  const [values, setValues] = useState(() => formValues(schema, item));
+  const [initial] = useState(() => formValues(schema, api && item?.contacto && kind === 'physio'
+    ? { ...item, email: item.contacto.email, telefono: item.contacto.telefono } : item));
+  const [values, setValues] = useState(() => ({ ...initial }));
   const [errors, setErrors] = useState({});
   const [failure, setFailure] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -230,13 +242,13 @@ function FormBody({ kind, edit, id, item }) {
     event.preventDefault();
     if (lock.current) return;
     setFailure(null); setSuccess(false);
-    const checked = validate(values, { isEdit: edit });
+    const checked = validate(values, { isEdit: edit, today });
     checked.values = clearPasswords(checked.values);
     if (!checked.valid) { showErrors(checked.errors); return; }
     lock.current = true; setBusy(true); setErrors({});
     // Send original field strings: the use case owns normalization/validation.
     // In particular ServiceInput uses precio_base, not normalized precioBaseCents.
-    const data = { ...values };
+    const data = api && edit ? changedFields(values, initial) : { ...values };
     try {
       const saved = await services[edit ? config.update : config.create]({ ...(edit ? { id } : {}), data });
       if (guard.isCurrent()) {
@@ -252,7 +264,9 @@ function FormBody({ kind, edit, id, item }) {
     }
   }
   return <Card>
-    {!edit && kind !== 'service' && <Alert tone="info">{ACCOUNT_NOTICE}</Alert>}
+    {!edit && kind !== 'service' && <Alert tone="info">{api
+      ? 'El alta crea una cuenta de acceso. Entrega la contraseña inicial de forma privada.'
+      : ACCOUNT_NOTICE}</Alert>}
     {kind === 'patient' && <p className="masters-note">Solo datos generales. No se solicitan ni modifican antecedentes médicos.</p>}
     {edit && item?.username && <p>Usuario: {item.username} (no editable)</p>}
     <form noValidate onSubmit={submit}>
@@ -269,7 +283,7 @@ function FormBody({ kind, edit, id, item }) {
       </div>)}</div>
       <div className="masters-actions masters-form-actions">
         <Button type="button" variant="secondary" disabled={busy} onClick={() => { setValues((v) => clearPasswords(v)); navigate(cancel); }}>Cancelar sin guardar</Button>
-        <Button type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</Button>
+        <Button type="submit" disabled={busy || (api && edit && !Object.keys(changedFields(values, initial)).length)}>{busy ? 'Guardando…' : 'Guardar'}</Button>
       </div>
       <p role="status">{success ? 'Registro guardado correctamente.' : busy ? 'Operación en curso.' : ''}</p>
     </form>
@@ -289,7 +303,8 @@ export function PatientDeactivatePage() {
     if (lock.current) return;
     lock.current = true; setWrite({ scope: result.scope, busy: true });
     try {
-      await services.deactivatePatient({ id });
+      if (api) await services.setPatientActive({ id, activo: false });
+      else await services.deactivatePatient({ id });
       if (result.isCurrent()) navigate('/pacientes', { replace: true, state: { masterSuccess: 'Paciente desactivado sin borrar su historial.' } });
     } catch (error) { if (result.isCurrent()) setWrite({ scope: result.scope, error }); }
     finally { lock.current = false; }
@@ -299,7 +314,7 @@ export function PatientDeactivatePage() {
     {result.loading ? <PageState kind="loading" /> : result.error ? <Failure error={result.error} retry={result.retry} back="/pacientes" />
       : <Card><h2>{result.data.item.displayName}</h2>
         <p>No se eliminarán sus citas ni su expediente. Se bloqueará el acceso. Si tiene citas activas o futuras, primero deben resolverse.</p>
-        {!result.data.item.activo && <Alert>El paciente ya está inactivo. No se ofrece reactivación.</Alert>}
+        {!result.data.item.activo && <Alert>El paciente ya está inactivo.{api ? ' Puedes reactivarlo desde su detalle.' : ' No se ofrece reactivación.'}</Alert>}
         {current?.error && <Failure error={current.error} />}
         <div className="masters-actions"><Button variant="secondary" disabled={current?.busy} onClick={() => navigate(`/pacientes/${id}`)}>Conservar paciente</Button>
           <Button variant="danger" disabled={current?.busy || !result.data.item.activo} onClick={deactivate}>
@@ -310,20 +325,191 @@ export function PatientDeactivatePage() {
 export function PhysiotherapistSchedulePage() {
   const { id } = useParams();
   const result = useResource('getPhysiotherapistSchedule', { id }, `physio:schedule:${id}`);
-  const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-  return <Shell title="Jornadas de referencia" referenceDate={result.data?.referenceDate}>
-    <Alert tone="info">{SCHEDULE_NOTICE}</Alert>
-    {result.loading ? <PageState kind="loading" /> : result.error
-      ? <Failure error={result.error} retry={result.retry} back="/fisioterapeutas" />
-      : !result.data.items.length ? <PageState kind="empty" title="Sin jornadas activas" description="No hay jornadas activas de referencia registradas." />
-        : <div className="masters-table-scroll" role="region" aria-label="Jornadas activas" tabIndex={0}>
-          <table className="masters-table"><caption>Jornadas activas ficticias · no son turnos libres</caption>
-            <thead><tr><th scope="col">Día</th><th scope="col">Inicio</th><th scope="col">Fin</th></tr></thead>
-            <tbody>{result.data.items.map((row) => <tr key={row.id}><th scope="row">{days[row.dia_semana - 1]}</th>
-              <td>{row.hora_inicio}</td><td>{row.hora_fin}</td></tr>)}</tbody></table></div>}
+  const days = ['Lunes', 'Martes', 'Mi?rcoles', 'Jueves', 'Viernes', 'S?bado', 'Domingo'];
+  const manage = api && result.session?.user?.role === 'ADMINISTRADOR';
+
+  const empty = { dia_semana: 1, hora_inicio: '09:00', hora_fin: '13:00', activo: true };
+  const [draft, setDraft] = useState(empty);
+  const [editing, setEditing] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [errorText, setErrorText] = useState('');
+  const [notice, setNotice] = useState('');
+  const [confirmId, setConfirmId] = useState(null);
+
+  function resetForm() {
+    setEditing(null);
+    setDraft({ ...empty });
+  }
+
+  function change(field, value) {
+    setDraft((old) => ({ ...old, [field]: value }));
+    setErrorText('');
+    setNotice('');
+  }
+
+  async function save(event) {
+    event.preventDefault();
+    if (!manage || busy) return;
+
+    setBusy(true);
+    setErrorText('');
+    setNotice('');
+
+    try {
+      const data = {
+        dia_semana: Number(draft.dia_semana),
+        hora_inicio: draft.hora_inicio,
+        hora_fin: draft.hora_fin,
+        activo: true,
+      };
+
+      if (editing) {
+        await services.updateSchedule({ id, horarioId: editing, data });
+      } else {
+        await services.createSchedule({ id, data });
+      }
+
+      setNotice(editing ? 'Horario actualizado.' : 'Horario registrado.');
+      resetForm();
+      result.retry();
+    } catch (e) {
+      setErrorText(e?.message || 'No se pudo guardar el horario.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deactivate(horarioId) {
+    if (!manage || busy) return;
+
+    setBusy(true);
+    setErrorText('');
+    setNotice('');
+
+    try {
+      await services.setScheduleActive({ id, horarioId, activo: false });
+      setNotice('Horario desactivado correctamente.');
+      setConfirmId(null);
+      result.retry();
+    } catch (e) {
+      setErrorText(e?.message || 'No se pudo desactivar el horario.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const items = result.data?.items || [];
+
+  return <Shell title={api ? 'Horarios del fisioterapeuta' : 'Jornadas de referencia'}
+    referenceDate={result.data?.referenceDate}>
+    <Alert tone="info">
+      {api
+        ? 'Jornadas activas registradas en Django. No representan turnos libres automáticamente.'
+        : SCHEDULE_NOTICE}
+    </Alert>
+
+    {result.loading
+      ? <PageState kind="loading" />
+      : result.error
+        ? <Failure error={result.error} retry={result.retry} back="/fisioterapeutas" />
+        : items.length === 0
+          ? <PageState kind="empty" title="Sin jornadas activas" />
+          : <div className="masters-table-scroll" role="region"
+              aria-label="Horarios activos" tabIndex={0}>
+              <table className="masters-table">
+                <caption>Jornadas activas del fisioterapeuta</caption>
+                <thead>
+                  <tr>
+                    <th>Día</th><th>Inicio</th><th>Fin</th>
+                    {manage && <th>Acciones</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((row) => <tr key={row.id}>
+                    <th scope="row">{days[Number(row.dia_semana) - 1]}</th>
+                    <td>{row.hora_inicio}</td>
+                    <td>{row.hora_fin}</td>
+                    {manage && <td>
+                      <div className="masters-actions">
+                        <Button type="button" variant="secondary" disabled={busy}
+                          onClick={() => {
+                            setEditing(row.id);
+                            setDraft({
+                              dia_semana: Number(row.dia_semana),
+                              hora_inicio: row.hora_inicio,
+                              hora_fin: row.hora_fin,
+                              activo: true,
+                            });
+                            setErrorText('');
+                            setNotice('');
+                          }}>
+                          Editar
+                        </Button>
+                        <Button type="button" variant="danger" disabled={busy}
+                          onClick={() => {
+                            if (confirmId !== row.id) {
+                              setConfirmId(row.id);
+                              return;
+                            }
+                            deactivate(row.id);
+                          }}>
+                          {confirmId === row.id ? 'Confirmar desactivaci?n' : 'Desactivar'}
+                        </Button>
+                      </div>
+                    </td>}
+                  </tr>)}
+                </tbody>
+              </table>
+            </div>}
+
+    {manage && <Card>
+      <h2>{editing ? 'Editar horario' : 'Registrar horario'}</h2>
+      <form onSubmit={save}>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+          gap: '0.75rem',
+        }}>
+          <label>Día
+            <select required disabled={busy} value={draft.dia_semana}
+              onChange={(e) => change('dia_semana', Number(e.target.value))}>
+              {days.map((day, index) =>
+                <option key={day} value={index + 1}>{day}</option>)}
+            </select>
+          </label>
+
+          <label>Hora de inicio
+            <input type="time" required disabled={busy}
+              value={draft.hora_inicio}
+              onChange={(e) => change('hora_inicio', e.target.value)} />
+          </label>
+
+          <label>Hora de fin
+            <input type="time" required disabled={busy}
+              value={draft.hora_fin}
+              onChange={(e) => change('hora_fin', e.target.value)} />
+          </label>
+        </div>
+
+        <div className="masters-actions">
+          <Button type="submit" disabled={busy}>
+            {busy ? 'Guardando...' : editing ? 'Guardar cambios' : 'Registrar horario'}
+          </Button>
+          {editing && <Button type="button" variant="secondary"
+            disabled={busy} onClick={resetForm}>
+            Cancelar edici?n
+          </Button>}
+        </div>
+      </form>
+    </Card>}
+
+    {errorText && <p role="alert">{errorText}</p>}
+    {notice && <p role="status">{notice}</p>}
+
     <p><Link to={`/fisioterapeutas/${id}`}>Volver al perfil profesional</Link></p>
   </Shell>;
 }
+
 export const PatientListPage = () => <MasterList kind="patient" />;
 export const PatientDetailPage = () => <MasterDetail kind="patient" />;
 export const PatientFormPage = ({ mode = 'create' }) => <MasterForm kind="patient" mode={mode} />;

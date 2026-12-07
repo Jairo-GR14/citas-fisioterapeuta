@@ -34,13 +34,14 @@ function validEmail(value) {
       (label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
   } catch { return false; }
 }
-export function validateFields(input, schema, { today = REFERENCE_DATE, credentials = false } = {}) {
+export function validateFields(input, schema, { today = REFERENCE_DATE, credentials = false, partial = false } = {}) {
   const errors = {}; const values = {};
   if (!input || typeof input !== 'object' || Array.isArray(input)) input = {};
   for (const key of Object.keys(input)) {
     if (!schema.some((f) => f.name === key)) errors[key] = 'Este campo no pertenece al formulario.';
   }
   for (const f of schema) {
+    if (partial && !Object.hasOwn(input, f.name)) continue;
     let v = input[f.name];
     if (v === null || v === undefined) v = '';
     if (typeof v === 'string') v = pythonStrip(v);

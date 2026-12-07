@@ -545,6 +545,8 @@ def citas_opciones(request):
 
     fisioterapeutas = fisioterapeutas_activos().order_by('pk')[:100]
     servicios = Servicio.objects.filter(activo=True).order_by('pk')[:100]
+    from .models import MotivoConsulta
+    motivos = MotivoConsulta.objects.filter(activo=True).order_by('pk')[:100]
 
     return JsonResponse({
         'patients': [
@@ -570,5 +572,9 @@ def citas_opciones(request):
                 'priceCents': int(s.precio_base * 100),
             }
             for s in servicios
+        ],
+        'motivos': [
+            {'id': str(m.pk), 'name': m.nombre}
+            for m in motivos
         ],
     })

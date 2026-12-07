@@ -27,16 +27,16 @@ const PATIENT_READERS = Object.freeze([...MANAGEMENT, ROLES.FISIOTERAPEUTA]);
 
 // Route guards only check capabilities. Resource visibility/ownership belongs to use cases.
 export const MASTER_ROUTES = Object.freeze([
-  { path: '/pacientes', page: 'PatientListPage', roles: PATIENT_READERS, title: 'Pacientes' },
-  { path: '/pacientes/nuevo', page: 'PatientFormPage', mode: 'create', roles: MANAGEMENT, title: 'Nuevo paciente' },
-  { path: '/pacientes/:id', page: 'PatientDetailPage', roles: ALL, title: 'Expediente del paciente' },
-  { path: '/pacientes/:id/editar', page: 'PatientFormPage', mode: 'edit', roles: MANAGEMENT, title: 'Editar paciente' },
-  { path: '/pacientes/:id/desactivar', page: 'PatientDeactivatePage', roles: ADMIN, title: 'Desactivar paciente' },
-  { path: '/fisioterapeutas', page: 'PhysiotherapistListPage', roles: ALL, title: 'Fisioterapeutas' },
-  { path: '/fisioterapeutas/nuevo', page: 'PhysiotherapistFormPage', mode: 'create', roles: ADMIN, title: 'Nuevo fisioterapeuta' },
-  { path: '/fisioterapeutas/:id', page: 'PhysiotherapistDetailPage', roles: ALL, title: 'Perfil del fisioterapeuta' },
-  { path: '/fisioterapeutas/:id/editar', page: 'PhysiotherapistFormPage', mode: 'edit', roles: ADMIN, title: 'Editar fisioterapeuta' },
-  { path: '/fisioterapeutas/:id/horarios', page: 'PhysiotherapistSchedulePage', roles: ALL, title: 'Jornadas de referencia' },
+  { path: '/pacientes', page: 'PatientListPage', roles: PATIENT_READERS, api: true, title: 'Pacientes' },
+  { path: '/pacientes/nuevo', page: 'PatientFormPage', mode: 'create', roles: MANAGEMENT, api: true, title: 'Nuevo paciente' },
+  { path: '/pacientes/:id', page: 'PatientDetailPage', roles: ALL, api: true, title: 'Expediente del paciente' },
+  { path: '/pacientes/:id/editar', page: 'PatientFormPage', mode: 'edit', roles: MANAGEMENT, api: true, title: 'Editar paciente' },
+  { path: '/pacientes/:id/desactivar', page: 'PatientDeactivatePage', roles: ADMIN, api: true, title: 'Desactivar paciente' },
+  { path: '/fisioterapeutas', page: 'PhysiotherapistListPage', roles: ALL, api: true, title: 'Fisioterapeutas' },
+  { path: '/fisioterapeutas/nuevo', page: 'PhysiotherapistFormPage', mode: 'create', roles: ADMIN, api: true, title: 'Nuevo fisioterapeuta' },
+  { path: '/fisioterapeutas/:id', page: 'PhysiotherapistDetailPage', roles: ALL, api: true, title: 'Perfil del fisioterapeuta' },
+  { path: '/fisioterapeutas/:id/editar', page: 'PhysiotherapistFormPage', roles: ADMIN, api: true, title: 'Editar fisioterapeuta', mode: 'edit' },
+  { path: '/fisioterapeutas/:id/horarios', page: 'PhysiotherapistSchedulePage', roles: ALL, api: true, title: 'Jornadas de referencia' },
   { path: '/servicios', page: 'ServiceListPage', roles: ALL, title: 'Servicios y precios' },
   { path: '/servicios/nuevo', page: 'ServiceFormPage', mode: 'create', roles: ADMIN, title: 'Nuevo servicio' },
   { path: '/servicios/:id', page: 'ServiceDetailPage', roles: ALL, title: 'Detalle del servicio' },
@@ -46,11 +46,11 @@ export const MASTER_ROUTES = Object.freeze([
 
 // Citas y agenda: rutas nuevas, sin alterar el contrato exacto de módulos maestros.
 export const APPOINTMENT_ROUTES = Object.freeze([
-  { path: '/citas', page: 'AppointmentListPage', roles: ALL, title: 'Citas' },
-  { path: '/agenda', page: 'AgendaPage', roles: ALL, title: 'Agenda por día' },
-  { path: '/citas/nueva', page: 'AppointmentFormPage', mode: 'create', roles: [ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA, ROLES.PACIENTE], title: 'Agendar cita' },
-  { path: '/citas/:id', page: 'AppointmentDetailPage', roles: ALL, title: 'Detalle de cita' },
-  { path: '/citas/:id/reprogramar', page: 'AppointmentFormPage', mode: 'reschedule', roles: [ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA, ROLES.PACIENTE], title: 'Reprogramar cita' },
+  { path: '/citas', page: 'AppointmentListPage', roles: ALL, api: true, title: 'Citas' },
+  { path: '/agenda', page: 'AgendaPage', roles: ALL, api: true, title: 'Agenda por día' },
+  { path: '/citas/nueva', page: 'AppointmentFormPage', mode: 'create', roles: [ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA, ROLES.PACIENTE], api: true, title: 'Agendar cita' },
+  { path: '/citas/:id', page: 'AppointmentDetailPage', roles: ALL, api: true, title: 'Detalle de cita' },
+  { path: '/citas/:id/reprogramar', page: 'AppointmentFormPage', mode: 'reschedule', roles: [ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA, ROLES.PACIENTE], api: true, title: 'Reprogramar cita' },
 ].map(Object.freeze));
 // Clinical access: only the assigned physiotherapist may open a clinical case;
 // the patient only sees their own non-diagnostic follow-up.
@@ -103,12 +103,24 @@ export function masterLinksForSession(session) {
   ];
 }
 
+export const FEATURE_ROUTES = Object.freeze([...MASTER_ROUTES, ...APPOINTMENT_ROUTES, ...CLINICAL_ROUTES, ...COMPLETION_ROUTES]);
+function featureRoute(pathname) {
+  return FEATURE_ROUTES.find(({ path }) => new RegExp(`^${path.replace(/:[^/]+/g, '[^/]+')}/?$`).test(pathname));
+}
+
+export function featureLinksForSession(session, mode) {
+  const links = [...masterLinksForSession(session), ...appointmentLinksForSession(session),
+    ...clinicalLinksForSession(session), ...completionLinksForSession(session)];
+  if (mode === 'mock') return links;
+  if (mode !== 'api') return [];
+  return links.filter(({ to }) => featureRoute(to)?.api === true);
+}
+
 export function routeTitle(pathname) {
   const fixed = { '/login': 'Iniciar sesión', '/componentes': 'Catálogo de interfaz', '/acceso-denegado': 'Acceso denegado' };
   if (fixed[pathname]) return fixed[pathname];
   if (Object.values(PANEL_ROUTES).includes(pathname)) return 'Mi panel';
-  const route = [...MASTER_ROUTES, ...APPOINTMENT_ROUTES, ...CLINICAL_ROUTES, ...COMPLETION_ROUTES].find(({ path }) => new RegExp(`^${path.replace(/:[^/]+/g, '[^/]+')}/?$`).test(pathname));
-  return route?.title ?? 'Página no encontrada';
+  return featureRoute(pathname)?.title ?? 'Página no encontrada';
 }
 
 // Inventario informativo; no concede permisos ni crea módulos de negocio.

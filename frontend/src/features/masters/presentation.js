@@ -8,11 +8,34 @@ export const MASTER_CONFIG = Object.freeze({
 });
 export const canManage = (kind, role) => role === 'ADMINISTRADOR'
   || (kind === 'patient' && role === 'RECEPCIONISTA');
+export const canWriteSchedule = (mode, role) => mode === 'api' && role === 'ADMINISTRADOR';
+export function canOpenProfessional(mode, user, id) {
+  return mode !== 'api' || user?.role !== 'FISIOTERAPEUTA' || String(user.physiotherapistId) === String(id);
+}
+export function professionalContact(item, user) {
+  if (user?.role !== 'ADMINISTRADOR' &&
+      !(user?.role === 'FISIOTERAPEUTA' && String(user.physiotherapistId) === String(item.id))) return null;
+  return item.contacto ?? (Object.hasOwn(item, 'email') ? item : null);
+}
+// Django validates birth dates with timezone.localdate() in this clinic.
+export const clinicToday = (now = new Date()) => new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit',
+}).format(now);
+export function apiField(field, today) {
+  if (field.name === 'fecha_nacimiento') return { ...field, max: today };
+  if (field.name === 'username') return { ...field, helperText: 'Nombre único para iniciar sesión.' };
+  if (field.name === 'password1') return { ...field, helperText: 'Al menos 8 caracteres. Evita contraseñas comunes, solo numéricas o similares a los datos de la cuenta.' };
+  return field;
+}
+// API PATCH is partial; omission preserves an unchanged field. Intentionally
+// clearing an optional field still sends the empty value.
+export const changedFields = (values, initial) => Object.fromEntries(
+  Object.entries(values).filter(([name, value]) => value !== initial[name]));
 export function fieldProps(field) {
   const control = ['textarea', 'checkbox'].includes(field.control) ? field.control : 'input';
   const numeric = field.control === 'number';
   return { name: field.name, label: field.label, control, type: control === 'input' ? field.control : undefined,
-    required: field.required, maxLength: !numeric ? field.max ?? undefined : undefined,
+    required: field.required, maxLength: ['text', 'email', 'password', 'textarea'].includes(field.control) ? field.max ?? undefined : undefined,
     min: numeric || field.control === 'date' ? field.min ?? undefined : undefined,
     max: numeric || field.control === 'date' ? field.max ?? undefined : undefined,
     step: field.step, rows: field.rows, inputMode: field.inputMode,

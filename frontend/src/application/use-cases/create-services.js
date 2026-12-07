@@ -13,6 +13,11 @@ export function createUseCases({ sessionRepository, dashboardRepository, ...mast
   // even while the asynchronous logout/login operation is still pending.
   let generation = 0;
   return Object.freeze({
+    // M?todos de la API real de Salazar.
+    // Django conserva la autorizaci?n y validaci?n de cada endpoint.
+    ...(masterDependencies.salazarRepository
+      ? { ...masterDependencies.salazarRepository }
+      : {}),
     ...(masterDependencies.completionRepository && masterDependencies.masterContextRepository ? createCompletionUseCases({
       ...masterDependencies, sessionRepository, getGeneration: () => generation,
     }) : {}),

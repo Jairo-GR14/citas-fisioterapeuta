@@ -110,7 +110,7 @@ export function LoginPage() {
         <span className="auth-brand"><span className="material-icons" aria-hidden="true">spa</span> Fisio-Citas</span>
         <p className="auth-eyebrow">{API_MODE ? 'Acceso real mediante Django · Prueba local' : 'Demostración local · Sin conexión a Django'}</p>
         <h1>Bienvenido de nuevo</h1>
-        <p>{API_MODE ? 'Inicia sesión con una cuenta que exista en Django. Los módulos de gestión aún están pendientes de integrar.' : 'Explora el panel de cada rol con una cuenta ficticia.'}</p>
+        <p>{API_MODE ? 'Inicia sesión con tu cuenta de Django para ver los módulos disponibles según tu rol.' : 'Explora el panel de cada rol con una cuenta ficticia.'}</p>
       </header>
       <div className={`auth-grid${API_MODE ? ' auth-grid--api' : ''}`}>
         <Card className="auth-login-card">

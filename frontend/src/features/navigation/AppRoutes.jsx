@@ -15,7 +15,7 @@ import { AppointmentListPage, AgendaPage, AppointmentDetailPage, AppointmentForm
 import { ClinicalListPage, ClinicalCasePage, MyProgressPage } from '../clinical/ClinicalPages.jsx';
 import { CaseIndicationsPage, MyIndicationsPage, RatingsPage, NotificationsPage, ReportsPage } from '../completion/CompletionPages.jsx';
 import { Badge, Button, PageState, SharedComponentsPreview } from '../../shared/ui/index.js';
-import { homeForSession, masterLinksForSession, appointmentLinksForSession, clinicalLinksForSession, completionLinksForSession, MASTER_ROUTES, APPOINTMENT_ROUTES, CLINICAL_ROUTES, COMPLETION_ROUTES, PANEL_ROUTES, PENDING_CAPABILITIES, routeAccess, routeTitle } from './routes.js';
+import { homeForSession, featureLinksForSession, masterLinksForSession, appointmentLinksForSession, clinicalLinksForSession, completionLinksForSession, MASTER_ROUTES, APPOINTMENT_ROUTES, CLINICAL_ROUTES, COMPLETION_ROUTES, PANEL_ROUTES, PENDING_CAPABILITIES, routeAccess, routeTitle } from './routes.js';
 import './navigation.css';
 
 const API_MODE = DATA_MODE === 'api';
@@ -130,6 +130,12 @@ function ApplicationLayout({ onLogout, loggingOut }) {
           <nav aria-label="Navegación principal">
             <NavLink end to={homeForSession(session)}><span className="material-icons" aria-hidden="true">dashboard</span>Mi panel</NavLink>
             {API_MODE && role === 'ADMINISTRADOR' && <NavLink to="/usuarios"><span className="material-icons" aria-hidden="true">manage_accounts</span>Usuarios y roles</NavLink>}
+            {API_MODE && featureLinksForSession(session, DATA_MODE).map(({ to, label, icon }) => (
+              <NavLink key={to} to={to}>
+                <span className="material-icons" aria-hidden="true">{icon}</span>
+                {label}
+              </NavLink>
+            ))}
             {!API_MODE && masterLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
             {!API_MODE && appointmentLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
             {!API_MODE && clinicalLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
@@ -197,7 +203,7 @@ export function AppRoutes() {
   return (
     <div className="nav-app">
       <a className="ui-skip-link" href={loading ? '#navigation-route-start' : hasLayout ? '#navigation-content' : '#public-content'}>Saltar al contenido principal</a>
-      {API_MODE ? <div className="nav-demo-banner"><strong>Sesión Django real · Entorno local</strong><span>La autenticación utiliza la API de Juan; usuarios y roles ya tienen API; citas y módulos clínicos siguen pendientes.</span><span>No utilices expedientes de pacientes reales para probar.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
+      {API_MODE ? <div className="nav-demo-banner"><strong>Sesión Django real · Entorno local</strong><span>La autenticación utiliza la API de Juan; usuarios y roles ya tienen API; pacientes, fisioterapeutas, horarios y citas ya tienen API; los módulos clínicos siguen pendientes.</span><span>No utilices expedientes de pacientes reales para probar.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
       {loggingOut && <p className="nav-operation" role="status">{API_MODE ? 'Cerrando sesión Django…' : 'Cerrando sesión de demostración…'}</p>}
       {logoutError && <div className="nav-operation" role="alert">{logoutError} <Button variant="secondary" onClick={() => setLogoutError('')}>Cerrar aviso</Button></div>}
       <div id="navigation-route-start" tabIndex={-1}>
@@ -211,13 +217,13 @@ export function AppRoutes() {
             <Route path="/usuarios/nuevo" element={<RequireSession role="ADMINISTRADOR"><PanelContent><UsersCreatePage /></PanelContent></RequireSession>} />
             <Route path="/usuarios/:id" element={<RequireSession role="ADMINISTRADOR"><PanelContent><UsersDetailPage /></PanelContent></RequireSession>} />
           </>}
-          {MASTER_ROUTES.map(({ path, page, roles, mode }) => {
+          {MASTER_ROUTES.map(({ path, page, roles, mode, api }) => {
             const Page = MASTER_PAGES[page];
-            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE ? <RealApiPendingPage title="Gestión pendiente de API" /> : <Page mode={mode} />}</PanelContent></RequireSession>} />;
+            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE && !api ? <RealApiPendingPage title="Gestión pendiente de API" /> : <Page mode={mode} />}</PanelContent></RequireSession>} />;
           })}
-          {APPOINTMENT_ROUTES.map(({ path, page, roles, mode }) => {
+          {APPOINTMENT_ROUTES.map(({ path, page, roles, mode, api }) => {
             const Page = APPOINTMENT_PAGES[page];
-            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE ? <RealApiPendingPage title="Gestión pendiente de API" /> : <Page mode={mode} />}</PanelContent></RequireSession>} />;
+            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE && !api ? <RealApiPendingPage title="Gestión pendiente de API" /> : <Page mode={mode} />}</PanelContent></RequireSession>} />;
           })}
           {CLINICAL_ROUTES.map(({ path, page, roles, mode }) => {
             const Page = CLINICAL_PAGES[page];

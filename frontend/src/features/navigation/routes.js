@@ -55,13 +55,13 @@ export const APPOINTMENT_ROUTES = Object.freeze([
 // Clinical access: only the assigned physiotherapist may open a clinical case;
 // the patient only sees their own non-diagnostic follow-up.
 export const CLINICAL_ROUTES = Object.freeze([
-  { path: '/clinica', page: 'ClinicalListPage', roles: [ROLES.FISIOTERAPEUTA], title: 'Atención clínica' },
-  { path: '/clinica/citas/:appointmentId', page: 'ClinicalCasePage', roles: [ROLES.FISIOTERAPEUTA], title: 'Consulta y seguimiento' },
+  { path: '/clinica', page: 'ClinicalListPage', api: true, roles: [ROLES.FISIOTERAPEUTA], title: 'Atención clínica' },
+  { path: '/clinica/citas/:appointmentId', page: 'ClinicalCasePage', api: true, roles: [ROLES.FISIOTERAPEUTA], title: 'Consulta y seguimiento' },
   { path: '/mi-progreso', page: 'MyProgressPage', roles: [ROLES.PACIENTE], title: 'Mi progreso' },
 ].map(Object.freeze));
 export const COMPLETION_ROUTES = Object.freeze([
-  { path: '/indicaciones/citas/:appointmentId', page: 'CaseIndicationsPage', roles: [ROLES.FISIOTERAPEUTA], title: 'Indicaciones y recetas' },
-  { path: '/mis-indicaciones', page: 'MyIndicationsPage', roles: [ROLES.PACIENTE], title: 'Mis indicaciones' },
+  { path: '/indicaciones/citas/:appointmentId', page: 'CaseIndicationsPage', api: true, roles: [ROLES.FISIOTERAPEUTA], title: 'Indicaciones y recetas' },
+  { path: '/mis-indicaciones', page: 'MyIndicationsPage', api: true, roles: [ROLES.PACIENTE], title: 'Mis indicaciones' },
   { path: '/mis-calificaciones', page: 'RatingsPage', roles: [ROLES.PACIENTE], title: 'Calificar atención' },
   { path: '/notificaciones', page: 'NotificationsPage', roles: ALL, title: 'Notificaciones' },
   { path: '/reportes', page: 'ReportsPage', roles: [ROLES.ADMINISTRADOR], title: 'Reportes básicos' },

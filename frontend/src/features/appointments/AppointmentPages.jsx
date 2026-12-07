@@ -124,6 +124,13 @@ export function AppointmentDetailPage() {
     } catch (e) { setError(e); result.retry(); }
     finally { setBusy(''); inFlight.current = false; }
   }
+  async function startClinical() {
+    if (inFlight.current) return;
+    inFlight.current = true; setBusy('EN_PROCESO'); setError(null);
+    try { await services.startConsultation({appointmentId:id}); navigate(`/clinica/citas/${encodeURIComponent(id)}`); }
+    catch (e) { setError(e); result.retry(); }
+    finally { inFlight.current = false; setBusy(''); }
+  }
   if (result.loading) return <section className="appointments-page"><Header title="Detalle de cita" /><PageState kind="loading" /></section>;
   if (result.error) return <section className="appointments-page"><Header title="Detalle de cita" /><PageFailure error={result.error} onRetry={result.retry} /></section>;
   const row = result.data.item;
@@ -139,14 +146,14 @@ export function AppointmentDetailPage() {
           .map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}
       </dl>
       <Alert tone="info">El importe estimado no acredita un pago.{!api && ' Esta cita solo existe en la demostración local.'}</Alert>
-      {api && role === 'FISIOTERAPEUTA' && ['CONFIRMADA', 'EN_PROCESO'].includes(row.status) &&
-        <p>La API actual permite consultar esta cita, pero no iniciar ni finalizar la atención con este rol.</p>}
+
       <ErrorNotice error={error} />
       <div className="appointments-actions"><Link to="/citas">Volver a mis citas</Link>
         {canManage && <Link to={`/citas/${encodeURIComponent(id)}/reprogramar`}>Reprogramar</Link>}
         {confirm && <Button disabled={!!busy} onClick={() => change('CONFIRMADA')}>Confirmar cita</Button>}
+        {api && role === 'FISIOTERAPEUTA' && session.user.physiotherapistId && String(session.user.physiotherapistId) === String(row.physiotherapistId) && row.status === 'CONFIRMADA' && <Button disabled={!!busy} onClick={startClinical}>Iniciar atención</Button>}
         {start && <Button disabled={!!busy} onClick={() => change('EN_PROCESO')}>Iniciar atención</Button>}
-        {!api && role === 'FISIOTERAPEUTA' && ['EN_PROCESO', 'FINALIZADA'].includes(row.status) &&
+        {role === 'FISIOTERAPEUTA' && ['EN_PROCESO', 'FINALIZADA'].includes(row.status) &&
           <Link to={`/clinica/citas/${encodeURIComponent(id)}`}>Consulta y seguimiento</Link>}
         {finish && <Button disabled={!!busy} onClick={() => change('FINALIZADA')}>Finalizar atención</Button>}
         {api && canManage && <label>Motivo de cancelación (opcional)

@@ -13,6 +13,9 @@ urlpatterns = [
     path("api/v1/fisioterapeutas/", include("fisioterapeutas.api_urls")),
     path("api/v1/citas/", include("citas.api_urls")),
 
+    # API JSON Salazar: consultas clinicas y valoraciones.
+    path("api/v1/consultas/", include("consultas.api_urls")),
+
     # API JSON Juan: servicios y precios.
     path("api/v1/servicios/", include("precios.api_urls")),
 

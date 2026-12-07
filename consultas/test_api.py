@@ -2,9 +2,8 @@
 
 Ejecutar: python manage.py test consultas.test_api
 
-El montaje real de ``consultas.api_urls`` en ``config/urls.py`` está pendiente
-de coordinación; estas pruebas usan un URLconf local equivalente a
-``/api/v1/consultas/``.
+Las rutas se prueban contra el URLconf real, montado en ``config/urls.py``
+bajo ``/api/v1/consultas/``.
 """
 
 import json
@@ -12,8 +11,8 @@ from datetime import time, timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
-from django.urls import include, path
+from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from citas.models import Cita, MotivoConsulta
@@ -27,12 +26,6 @@ from .models import Consulta
 User = get_user_model()
 
 
-urlpatterns = [
-    path('api/v1/consultas/', include('consultas.api_urls')),
-]
-
-
-@override_settings(ROOT_URLCONF='consultas.test_api')
 class ConsultasAPITests(TestCase):
 
     @classmethod
@@ -147,6 +140,14 @@ class ConsultasAPITests(TestCase):
         respuesta = self.client.get('/api/v1/consultas/')
         self.assertEqual(respuesta.status_code, 401)
         self.assertEqual(respuesta.json()['error']['code'], 'UNAUTHENTICATED')
+
+    def test_ruta_api_montada_en_urlconf_global(self):
+        self.assertEqual(
+            reverse('api_consultas:api_consultas'),
+            '/api/v1/consultas/',
+        )
+        respuesta = self.client.get('/api/v1/consultas/')
+        self.assertEqual(respuesta.status_code, 401)
 
     def test_recepcion_sin_acceso_clinico(self):
         consulta = self.crear_consulta(self.crear_cita())
@@ -289,6 +290,38 @@ class ConsultasAPITests(TestCase):
         )
         self.assertEqual(respuesta.status_code, 409)
         self.assertFalse(Consulta.objects.filter(cita=cita).exists())
+
+    def test_no_iniciar_cita_en_proceso_sin_consulta(self):
+        cita = self.crear_cita(estado=Cita.Estado.EN_PROCESO)
+        self.client.force_login(self.fisio_user)
+
+        respuesta = self.json(
+            'post',
+            '/api/v1/consultas/',
+            {'citaId': str(cita.pk)},
+        )
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertFalse(Consulta.objects.filter(cita=cita).exists())
+        cita.refresh_from_db()
+        self.assertEqual(cita.estado, Cita.Estado.EN_PROCESO)
+
+    def test_no_iniciar_cita_cancelada_o_finalizada(self):
+        self.client.force_login(self.fisio_user)
+
+        for indice, estado in enumerate(
+            (Cita.Estado.CANCELADA, Cita.Estado.FINALIZADA),
+        ):
+            cita = self.crear_cita(
+                estado=estado,
+                hora=time(9 + indice, 0),
+            )
+            respuesta = self.json(
+                'post',
+                '/api/v1/consultas/',
+                {'citaId': str(cita.pk)},
+            )
+            self.assertEqual(respuesta.status_code, 409, estado)
+            self.assertFalse(Consulta.objects.filter(cita=cita).exists())
 
     def test_no_iniciar_cita_ajena(self):
         cita = self.crear_cita(fisio=self.otro_fisio)
@@ -436,6 +469,29 @@ class ConsultasAPITests(TestCase):
         )
         self.assertEqual(respuesta.status_code, 409)
 
+    def test_fisio_ajeno_no_valora_ni_finaliza(self):
+        consulta = self.crear_consulta(self.crear_cita())
+        self.client.force_login(self.otro_fisio_user)
+
+        respuesta = self.json(
+            'patch',
+            f'/api/v1/consultas/{consulta.pk}/valoracion/',
+            {'observaciones': 'Intento ajeno'},
+        )
+        self.assertEqual(respuesta.status_code, 404)
+
+        respuesta = self.json(
+            'post',
+            f'/api/v1/consultas/{consulta.pk}/finalizar/',
+            {'costoFinal': '100.00'},
+        )
+        self.assertEqual(respuesta.status_code, 404)
+
+        consulta.refresh_from_db()
+        consulta.cita.refresh_from_db()
+        self.assertIsNone(consulta.fecha_finalizacion)
+        self.assertEqual(consulta.cita.estado, Cita.Estado.EN_PROCESO)
+
     def test_admin_y_paciente_no_valoran(self):
         consulta = self.crear_consulta(self.crear_cita())
         url = f'/api/v1/consultas/{consulta.pk}/valoracion/'
@@ -569,6 +625,87 @@ class ConsultasAPITests(TestCase):
             consulta.cita.costo_final,
             Decimal('400.00'),
         )
+
+    def test_finalizar_rechaza_cita_no_en_proceso(self):
+        cita = self.crear_cita(estado=Cita.Estado.CONFIRMADA)
+        consulta = Consulta.objects.create(
+            cita=cita,
+            fecha_inicio=timezone.now(),
+            valoracion_inicial='Valoración',
+            diagnostico='Diagnóstico',
+        )
+        self.client.force_login(self.fisio_user)
+
+        respuesta = self.json(
+            'post',
+            f'/api/v1/consultas/{consulta.pk}/finalizar/',
+            {'costoFinal': '400.00'},
+        )
+        self.assertEqual(respuesta.status_code, 409)
+
+        consulta.refresh_from_db()
+        cita.refresh_from_db()
+        self.assertIsNone(consulta.fecha_finalizacion)
+        self.assertIsNone(cita.costo_final)
+        self.assertEqual(cita.estado, Cita.Estado.CONFIRMADA)
+
+    def test_flujo_completo_y_cierre_no_repetible(self):
+        cita = self.crear_cita()
+        self.client.force_login(self.fisio_user)
+
+        respuesta = self.json(
+            'post',
+            '/api/v1/consultas/',
+            {'citaId': str(cita.pk)},
+        )
+        self.assertEqual(respuesta.status_code, 201)
+        consulta_id = respuesta.json()['item']['id']
+
+        # La vía administrativa de citas ya no puede finalizar la cita.
+        respuesta = self.json(
+            'patch',
+            f'/api/v1/citas/{cita.pk}/estado/',
+            {'estado': Cita.Estado.FINALIZADA},
+        )
+        self.assertEqual(respuesta.status_code, 409)
+        cita.refresh_from_db()
+        self.assertEqual(cita.estado, Cita.Estado.EN_PROCESO)
+
+        respuesta = self.json(
+            'patch',
+            f'/api/v1/consultas/{consulta_id}/valoracion/',
+            {
+                'valoracionInicial': 'Dolor cervical',
+                'diagnostico': 'Cervicalgia',
+            },
+        )
+        self.assertEqual(respuesta.status_code, 200)
+
+        respuesta = self.json(
+            'post',
+            f'/api/v1/consultas/{consulta_id}/finalizar/',
+            {'costoFinal': '380.00'},
+        )
+        self.assertEqual(respuesta.status_code, 200)
+
+        cita.refresh_from_db()
+        self.assertEqual(cita.estado, Cita.Estado.FINALIZADA)
+        self.assertEqual(cita.costo_final, Decimal('380.00'))
+
+        respuesta = self.json(
+            'post',
+            f'/api/v1/consultas/{consulta_id}/finalizar/',
+            {'costoFinal': '1.00'},
+        )
+        self.assertEqual(respuesta.status_code, 409)
+
+        respuesta = self.json(
+            'post',
+            '/api/v1/consultas/',
+            {'citaId': str(cita.pk)},
+        )
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertEqual(Consulta.objects.filter(cita=cita).count(), 1)
 
     def test_admin_recepcion_y_paciente_no_finalizan(self):
         consulta = self.crear_consulta(self.crear_cita())

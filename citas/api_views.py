@@ -340,14 +340,10 @@ def cita_estado(request, cita_id):
     user, fallo = identidad(request)
     if fallo:
         return fallo
-    if rol_de_usuario(user) not in ROLES_AGENDAR:
-        return error('FORBIDDEN', 'No tienes permiso para cambiar estados.', 403)
 
     cita = citas_views.obtener_citas_permitidas(user).filter(pk=cita_id).first()
     if not cita:
         return error('NOT_FOUND', 'Cita no encontrada.', 404)
-    if not cita_permitida(user, cita):
-        return error('FORBIDDEN', 'No puedes cambiar el estado de esta cita.', 403)
 
     data, fallo = body_json(request, {'estado', 'motivo_cancelacion', 'observaciones'})
     if fallo:
@@ -362,7 +358,21 @@ def cita_estado(request, cita_id):
     ):
         return error('VALIDATION_ERROR', 'Estado no valido.', 400)
 
+    # El inicio y el cierre de la atencion son clinicos: exigen cita
+    # confirmada, valoracion y diagnostico, costo final y bloqueo
+    # transaccional de la cita. Solo la API de consultas los realiza.
+    if nuevo in (Cita.Estado.EN_PROCESO, Cita.Estado.FINALIZADA):
+        return error(
+            'CONFLICT',
+            'Iniciar o finalizar la atencion se realiza desde la API de consultas.',
+            409,
+        )
+
     rol = rol_de_usuario(user)
+    if rol not in ROLES_AGENDAR:
+        return error('FORBIDDEN', 'No tienes permiso para cambiar estados.', 403)
+    if not cita_permitida(user, cita):
+        return error('FORBIDDEN', 'No puedes cambiar el estado de esta cita.', 403)
 
     if nuevo == Cita.Estado.CONFIRMADA:
         if cita.estado != Cita.Estado.PROGRAMADA:
@@ -372,22 +382,6 @@ def cita_estado(request, cita_id):
         if not citas_views.es_fecha_futura(cita):
             return error('CONFLICT', 'No puedes confirmar una cita pasada.', 409)
         cita.estado = Cita.Estado.CONFIRMADA
-        cita.save(update_fields=['estado', 'fecha_actualizacion'])
-
-    elif nuevo == Cita.Estado.EN_PROCESO:
-        if cita.estado != Cita.Estado.CONFIRMADA:
-            return error('CONFLICT', 'Solo una cita confirmada puede iniciar.', 409)
-        if rol != 'FISIOTERAPEUTA' or cita.fisioterapeuta.usuario_id != user.perfil.pk:
-            return error('FORBIDDEN', 'Solo el fisioterapeuta asignado puede iniciar.', 403)
-        cita.estado = Cita.Estado.EN_PROCESO
-        cita.save(update_fields=['estado', 'fecha_actualizacion'])
-
-    elif nuevo == Cita.Estado.FINALIZADA:
-        if cita.estado != Cita.Estado.EN_PROCESO:
-            return error('CONFLICT', 'Solo una cita en proceso puede finalizarse.', 409)
-        if rol != 'FISIOTERAPEUTA' or cita.fisioterapeuta.usuario_id != user.perfil.pk:
-            return error('FORBIDDEN', 'Solo el fisioterapeuta asignado puede finalizar.', 403)
-        cita.estado = Cita.Estado.FINALIZADA
         cita.save(update_fields=['estado', 'fecha_actualizacion'])
 
     elif nuevo == Cita.Estado.CANCELADA:

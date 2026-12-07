@@ -187,6 +187,29 @@ class CitasAPITests(DatosCitas):
         })
         self.assertEqual(respuesta.status_code, 400)
 
+    def test_patch_estado_rechaza_inicio_y_cierre_clinicos(self):
+        cita = self.crear_cita(estado=Cita.Estado.CONFIRMADA)
+
+        respuesta = self.json('patch', f'/api/v1/citas/{cita.pk}/estado/', {
+            'estado': Cita.Estado.EN_PROCESO,
+        })
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertEqual(respuesta.json()['error']['code'], 'CONFLICT')
+        cita.refresh_from_db()
+        self.assertEqual(cita.estado, Cita.Estado.CONFIRMADA)
+
+        cita.estado = Cita.Estado.EN_PROCESO
+        cita.save(update_fields=['estado'])
+
+        respuesta = self.json('patch', f'/api/v1/citas/{cita.pk}/estado/', {
+            'estado': Cita.Estado.FINALIZADA,
+        })
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertEqual(respuesta.json()['error']['code'], 'CONFLICT')
+        cita.refresh_from_db()
+        self.assertEqual(cita.estado, Cita.Estado.EN_PROCESO)
+        self.assertIsNone(cita.costo_final)
+
     def test_fisioterapeuta_no_puede_confirmar_cita(self):
         cita = self.crear_cita()
         self.client.force_login(self.usuario_fisio)

@@ -1,15 +1,8 @@
 """API JSON de consultas clínicas.
 
-Prefijo previsto: ``/api/v1/consultas/``.
-
-Montaje pendiente de coordinación: ``config/urls.py`` es territorio de otro
-integrante y no se modificó en este parche. Para publicar estas rutas hace
-falta que el Orquestador Backend autorice agregar:
+Montada en ``config/urls.py`` con el prefijo ``/api/v1/consultas/``:
 
     path('api/v1/consultas/', include('consultas.api_urls')),
-
-Mientras no exista ese montaje, las rutas no están disponibles en la
-aplicación; ``consultas/test_api.py`` las prueba con un URLconf local.
 """
 
 from django.urls import path

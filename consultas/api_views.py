@@ -325,9 +325,8 @@ def consultas_iniciar(request, user):
         return error('CONFLICT', motivo, 409)
 
     with transaction.atomic():
-        cita_actual = Cita.objects.select_for_update().select_related(
-            'fisioterapeuta',
-        ).get(pk=cita.pk)
+        # Orden de bloqueo: primero la cita y después la consulta.
+        cita_actual = Cita.objects.select_for_update().get(pk=cita.pk)
 
         if cita_actual.fisioterapeuta.usuario_id != perfil.pk:
             return error('NOT_FOUND', 'Cita no encontrada.', 404)
@@ -487,11 +486,17 @@ def consulta_valoracion(request, consulta_id):
     perfil = getattr(user, 'perfil', None)
 
     with transaction.atomic():
-        consulta_actual = Consulta.objects.select_for_update().select_related(
-            'cita__fisioterapeuta',
-        ).get(pk=consulta.pk)
+        # Mismo orden que el cierre: cita bloqueada antes que la consulta.
+        cita_actual = Cita.objects.select_for_update().get(
+            pk=consulta.cita_id,
+        )
 
-        if consulta_actual.cita.fisioterapeuta.usuario_id != perfil.pk:
+        consulta_actual = Consulta.objects.select_for_update().get(
+            pk=consulta.pk,
+            cita=cita_actual,
+        )
+
+        if cita_actual.fisioterapeuta.usuario_id != perfil.pk:
             return error('NOT_FOUND', 'Consulta no encontrada.', 404)
 
         fallo = _consulta_en_proceso(consulta_actual)
@@ -606,9 +611,10 @@ def consulta_finalizar(request, consulta_id):
     perfil = getattr(user, 'perfil', None)
 
     with transaction.atomic():
-        cita_actual = Cita.objects.select_for_update().select_related(
-            'fisioterapeuta',
-        ).get(pk=consulta.cita_id)
+        # Orden de bloqueo: primero la cita y después la consulta.
+        cita_actual = Cita.objects.select_for_update().get(
+            pk=consulta.cita_id,
+        )
 
         consulta_actual = Consulta.objects.select_for_update().get(
             pk=consulta.pk,

@@ -26,3 +26,7 @@ evidencias/admin/
 # QA fisioterapeuta
 /evidencias/fisioterapeuta-v2/
 /ULTIMA_CORRIDA_FISIOTERAPEUTA.json
+
+# QA integral
+/evidencias/integral-v1/
+/ULTIMA_CORRIDA_INTEGRAL.json

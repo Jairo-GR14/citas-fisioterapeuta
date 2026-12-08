@@ -22,3 +22,7 @@ evidencias/admin/
 # QA recepcionista
 /evidencias/recepcionista/
 /ULTIMA_CORRIDA_RECEPCIONISTA.json
+
+# QA fisioterapeuta
+/evidencias/fisioterapeuta-v2/
+/ULTIMA_CORRIDA_FISIOTERAPEUTA.json

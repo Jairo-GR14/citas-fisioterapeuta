@@ -1,8 +1,8 @@
-# Matriz QA administrador — corrida 2026-12-08T05-03-35-989Z-b9c09e06
+# Matriz QA administrador — corrida 2026-12-08T06-09-39-425Z-ba9f7a8a
 
-Referencia ea0995878600615e84c90832f1206a1eb1daca5d. [HTML](evidencias/admin-v2/2026-12-08T05-03-35-989Z-b9c09e06/index.html), [JSON](evidencias/admin-v2/2026-12-08T05-03-35-989Z-b9c09e06/resumen.json).
+Referencia ddf272fa9da2c958cf7b0713e339ad90dc694361. [HTML](evidencias/admin-v2/2026-12-08T06-09-39-425Z-ba9f7a8a/index.html), [JSON](evidencias/admin-v2/2026-12-08T06-09-39-425Z-ba9f7a8a/resumen.json).
 Dictamen automático: **NO APROBADO**. Auditoría: passed.
-Planificados80; ejecutados80; PASS71; FAIL9;
+Planificados80; ejecutados80; PASS77; FAIL3;
 omitidos0; bloqueados0; interrumpidos0; no ejecutados0.
 Intentos80; reintentos0. Los intentos se conservan dentro de cada caso en el JSON.
 
@@ -34,9 +34,9 @@ Intentos80; reintentos0. Los intentos se conservan dentro de cada caso en el JSO
 | J 1440x900 /servicios/nuevo: navegación captura overflow errores | passed | 1 |
 | J 390x844 /panel/administrador: navegación captura overflow errores | passed | 1 |
 | J 390x844 /usuarios: navegación captura overflow errores | passed | 1 |
-| J 390x844 /pacientes: navegación captura overflow errores | failed | 1 |
-| J 390x844 /fisioterapeutas: navegación captura overflow errores | failed | 1 |
-| J 390x844 /servicios: navegación captura overflow errores | failed | 1 |
+| J 390x844 /pacientes: navegación captura overflow errores | passed | 1 |
+| J 390x844 /fisioterapeutas: navegación captura overflow errores | passed | 1 |
+| J 390x844 /servicios: navegación captura overflow errores | passed | 1 |
 | J 390x844 /citas: navegación captura overflow errores | passed | 1 |
 | J 390x844 /agenda: navegación captura overflow errores | passed | 1 |
 | J 390x844 /notificaciones: navegación captura overflow errores | passed | 1 |
@@ -62,9 +62,9 @@ Intentos80; reintentos0. Los intentos se conservan dentro de cada caso en el JSO
 | G notificaciones contador leer una todas persistencia y aislamiento | passed | 1 |
 | BUG-006 superusuario sin perfil: notificaciones deben ser utilizables como administrador | failed | 1 |
 | H01 reportes: agregados conocidos y privacidad API/UI | passed | 1 |
-| BUG-001 confirmación de desactivación correctamente acentuada | failed | 1 |
-| BUG-003 cancelar edición correctamente acentuado | failed | 1 |
-| BUG-005 miércoles y sábado correctamente acentuados | failed | 1 |
+| BUG-001 confirmación de desactivación correctamente acentuada | passed | 1 |
+| BUG-003 cancelar edición correctamente acentuado | passed | 1 |
+| BUG-005 miércoles y sábado correctamente acentuados | passed | 1 |
 | D horarios registrar editar desactivar persistencia | passed | 1 |
 | D horario invertido rechazado UI y Django | passed | 1 |
 | D horario solapado rechazado UI y Django | passed | 1 |

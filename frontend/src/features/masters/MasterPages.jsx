@@ -330,7 +330,7 @@ export function PatientDeactivatePage() {
 export function PhysiotherapistSchedulePage() {
   const { id } = useParams();
   const result = useResource('getPhysiotherapistSchedule', { id }, `physio:schedule:${id}`);
-  const days = ['Lunes', 'Martes', 'Mi?rcoles', 'Jueves', 'Viernes', 'S?bado', 'Domingo'];
+  const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const manage = api && result.session?.user?.role === 'ADMINISTRADOR';
 
   const empty = { dia_semana: 1, hora_inicio: '09:00', hora_fin: '13:00', activo: true };
@@ -458,7 +458,7 @@ export function PhysiotherapistSchedulePage() {
                             }
                             deactivate(row.id);
                           }}>
-                          {confirmId === row.id ? 'Confirmar desactivaci?n' : 'Desactivar'}
+                          {confirmId === row.id ? 'Confirmar desactivación' : 'Desactivar'}
                         </Button>
                       </div>
                     </td>}
@@ -502,7 +502,7 @@ export function PhysiotherapistSchedulePage() {
           </Button>
           {editing && <Button type="button" variant="secondary"
             disabled={busy} onClick={resetForm}>
-            Cancelar edici?n
+            Cancelar edición
           </Button>}
         </div>
       </form>

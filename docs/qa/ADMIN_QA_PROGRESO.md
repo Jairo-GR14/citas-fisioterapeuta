@@ -1,5 +1,31 @@
 # QA administrador — continuidad
 
+## Corrección funcional1 — en curso (ddf272f)
+- Referencia verificada: main/ddf272fa9da2c958cf7b0713e339ad90dc694361.
+- Propietario asignado por Jairo en esta fase: MasterPages.jsx y masters.css;
+  solo BUG-001/003/005/007. Backend, API, permisos y BUG-002/004/006 fuera de alcance.
+- Cambios locales iniciales: docs/coordinacion/reporte-final.md (NO tocar) y matriz QA
+  actualizada a la corrida2026-12-08T05-39-05-586Z-f02bcf1c con71/80.
+  Respaldo de matriz conservado en TEMP/opencode/fisio-frontend-fix-6b0467bba71d49e2a0698591e86a326e/.
+- Causas: cuatro '?' literales en UTF-8 válido; spans masters-sr-only absolutos sin
+  containing block dentro del scroll, cuyos bordes506/521 coinciden con el ancho global.
+  Revisados min-width0, grid minmax(0,1fr), flex/formularios y anchos de tablas:
+  el scroll interno ya existía; no requiere ocultamiento global ni rediseño.
+- Corrección mínima implementada: cuatro literales y position:relative en masters-table-scroll.
+- Pendiente de validar; NO declarar corregidos todavía.
+- Siguiente: npm run qa:admin:module -- schedules, después -- interface;
+  luego npm test y npm run build. Solo si pasan, una ejecución completa npm run qa:admin.
+- Bloques focalizados ejecutados sin modificar tests:
+  schedules2026-12-08T06-06-49-664Z-95331e63:6/6PASS (tres textos y CRUD/negativos).
+  interface2026-12-08T06-07-22-945Z-9eb059b7:22/22PASS (1440x900 y390x844).
+  Auditoría de ambas corridas PASS,0 hallazgos. Salida1 del agregador es esperada
+  por74/58 casos no seleccionados del plan completo, no por fallos de los módulos.
+- Siguiente exacta: npm test; si pasa, npm run build; después una sola suite completa.
+- npm test:190/190PASS, sin modificar tests.
+- npm run build:PASS (91 módulos); advertencias de bundle>500kB y directivas use client
+  de React Router, sin fallos. No se corrigen ni silencian por estar fuera del alcance.
+- Condiciones previas satisfechas: iniciar exactamente una suite completa npm run qa:admin.
+
 ## FASE2 — infraestructura en perfeccionamiento
 - Misma referencia main/ea09958; alcance solo QA/config/dependencias de desarrollo/documentación. No se corrige producto.
 - QA-001/002/003: registro de corrida único y módulos por allowlist, plan completo enumerado por Playwright antes de ejecutar, eventos por test/intento y consolidación solo desde registry.json. Dictamen calculado con cobertura obligatoria, categorías y auditoría.

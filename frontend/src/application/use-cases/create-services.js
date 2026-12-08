@@ -21,6 +21,7 @@ export function createUseCases({ sessionRepository, dashboardRepository, ...mast
     ...(masterDependencies.serviceApiRepository ?? {}),
     ...(masterDependencies.consultationApiRepository ?? {}),
     ...(masterDependencies.recipesApiRepository ?? {}),
+    ...(masterDependencies.followupApiRepository ?? {}),
     ...(masterDependencies.completionRepository && masterDependencies.masterContextRepository ? createCompletionUseCases({
       ...masterDependencies, sessionRepository, getGeneration: () => generation,
     }) : {}),

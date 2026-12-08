@@ -57,7 +57,7 @@ export const APPOINTMENT_ROUTES = Object.freeze([
 export const CLINICAL_ROUTES = Object.freeze([
   { path: '/clinica', page: 'ClinicalListPage', api: true, roles: [ROLES.FISIOTERAPEUTA], title: 'Atención clínica' },
   { path: '/clinica/citas/:appointmentId', page: 'ClinicalCasePage', api: true, roles: [ROLES.FISIOTERAPEUTA], title: 'Consulta y seguimiento' },
-  { path: '/mi-progreso', page: 'MyProgressPage', roles: [ROLES.PACIENTE], title: 'Mi progreso' },
+  { path: '/mi-progreso', page: 'MyProgressPage', api: true, roles: [ROLES.PACIENTE], title: 'Mi progreso' },
 ].map(Object.freeze));
 export const COMPLETION_ROUTES = Object.freeze([
   { path: '/indicaciones/citas/:appointmentId', page: 'CaseIndicationsPage', api: true, roles: [ROLES.FISIOTERAPEUTA], title: 'Indicaciones y recetas' },

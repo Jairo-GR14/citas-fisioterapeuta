@@ -5,6 +5,7 @@ import { createServiceRepository } from '../infrastructure/api/services-reposito
 import { createSalazarRepository } from '../infrastructure/api/salazar-repository.js';
 import { createConsultationRepository } from '../infrastructure/api/consultations-repository.js';
 import { createRecipesRepository } from '../infrastructure/api/recipes-repository.js';
+import { createFollowupRepository } from '../infrastructure/api/followup-repository.js';
 import { DATA_MODE } from '../infrastructure/data-mode.js';
 import { AppError } from '../domain/errors.js';
 
@@ -21,6 +22,7 @@ export function createServices(options = {}) {
     serviceApiRepository: createServiceRepository(sessionRepository),
     consultationApiRepository: createConsultationRepository(sessionRepository),
     recipesApiRepository: createRecipesRepository(sessionRepository),
+    followupApiRepository: createFollowupRepository(sessionRepository),
     dashboardRepository: {
       async getSnapshot() {
         throw new AppError('API_PENDING', 'Los datos del panel están pendientes de conectar con Django.');

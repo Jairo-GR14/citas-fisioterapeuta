@@ -568,3 +568,56 @@ class ReportesTests(TestCase):
             respuesta.status_code,
             200,
         )
+
+    def test_api_detalle_permisos(self):
+        kinds = ['citas', 'pacientes', 'fisioterapeutas', 'ingresos', 'calificaciones']
+        for actor, expected in [(None, 401), (self.usuario_ana, 403), (self.usuario_fisio, 403), (self.admin, 200)]:
+            self.client.logout()
+            if actor:
+                self.client.force_login(actor)
+            for kind in kinds:
+                with self.subTest(actor=actor, kind=kind):
+                    response = self.client.get(reverse('api-reportes-detalle', args=[kind]))
+                    self.assertEqual(response.status_code, expected)
+        self.perfil_admin.activo = False
+        self.perfil_admin.save(update_fields=['activo'])
+        self.assertEqual(self.client.get(reverse('api-reportes-detalle', args=['citas'])).status_code, 403)
+
+    def test_api_detalle_citas_y_filtros(self):
+        url = reverse('api-reportes-detalle', args=['citas'])
+        response = self.client.get(url, {'q': 'Ana López', 'status': 'FINALIZADA', 'start': '2026-11-01'}).json()
+        self.assertEqual(response['total'], 1)
+        self.assertEqual(response['items'][0]['id'], str(self.cita_sin_costo.pk))
+        self.assertEqual(response['summary']['FINALIZADA'], 1)
+        self.assertEqual(set(response['items'][0]), {'id','date','time','patient','professional','service','status'})
+        for data in [{'status':'INVALIDO'}, {'start':'2026-02-30'}, {'start':'2026-12-01','end':'2026-01-01'}, {'page':'0'}, {'patientId':'1'}]:
+            self.assertEqual(self.client.get(url, data).status_code, 400)
+        self.assertEqual(self.client.get(url+'?page=1&page=2').status_code, 400)
+        self.assertEqual(self.client.post(url).status_code, 405)
+        self.assertEqual(self.client.get(url, {'page':2}).json()['items'], [])
+
+    def test_api_detalle_personas(self):
+        patients = self.client.get(reverse('api-reportes-detalle', args=['pacientes']), {'q':'Ana López'}).json()
+        self.assertEqual(patients['total'], 1)
+        self.assertEqual(patients['items'][0]['appointments'], 4)
+        self.assertEqual(set(patients['items'][0]), {'id','name','active','appointments','completed','lastDate'})
+        physios = self.client.get(reverse('api-reportes-detalle', args=['fisioterapeutas'])).json()
+        self.assertEqual(physios['items'][0]['appointments'], 5)
+        self.assertEqual(physios['items'][0]['completed'], 3)
+
+    def test_api_detalle_importes_solo_finalizados(self):
+        url = reverse('api-reportes-detalle', args=['ingresos'])
+        data = self.client.get(url).json()
+        self.assertEqual(data['summary'], {'totalFinalCents':70000, 'withoutCost':1})
+        self.assertEqual(sum(row['totalCents'] for row in data['items']), 70000)
+        data = self.client.get(url, {'start':'2026-11-01'}).json()
+        self.assertEqual(data['summary']['totalFinalCents'], 25000)
+
+    def test_api_detalle_calificaciones(self):
+        from calificaciones.models import Calificacion
+        rating = Calificacion.objects.create(cita=self.cita_octubre, puntuacion=4, comentario='Atención de prueba')
+        data = self.client.get(reverse('api-reportes-detalle', args=['calificaciones'])).json()
+        self.assertEqual(data['total'], 1)
+        self.assertEqual(data['items'][0]['id'], str(rating.pk))
+        self.assertEqual(data['items'][0]['score'], 4)
+        self.assertEqual(set(data['items'][0]), {'id','appointmentId','date','service','professional','score','comment'})

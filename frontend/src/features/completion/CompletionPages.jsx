@@ -1,3 +1,4 @@
+import { DetailedReports } from './DetailedReports.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { services } from '../../di/container.js';
@@ -156,9 +157,11 @@ export function ApiNotificationsPage() {
   </section>;
 }
 export function ReportsPage() {
+  const { session } = useAuth();
   const result = useResource('getBasicReport');
   const statusLabel = { PROGRAMADA: 'Programadas', CONFIRMADA: 'Confirmadas', EN_PROCESO: 'En proceso', FINALIZADA: 'Finalizadas', CANCELADA: 'Canceladas' };
   return <section className="completion-page"><Header title="Reportes básicos" description="Indicadores administrativos agregados, sin expedientes clínicos ni cobros reales." />
+    {session?.mode === 'api' && <DetailedReports key={session.user.id} />}
     {result.loading ? <PageState kind="loading" /> : result.error ? <Failure error={result.error} retry={result.retry} /> :
       <><div className="completion-metrics">
         {[['Pacientes activos', result.data.item.patients], ['Fisioterapeutas activos', result.data.item.physiotherapists],

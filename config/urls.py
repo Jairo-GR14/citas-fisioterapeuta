@@ -6,6 +6,7 @@ from administracion.dashboard_api import dashboard
 from notificaciones import api_views as notifications_api
 from calificaciones import api_views as ratings_api
 from reportes import api_views as reports_api
+from reportes.detail_api import detalle as report_detail
 
 
 urlpatterns = [
@@ -16,6 +17,7 @@ urlpatterns = [
     path("api/v1/calificaciones/me/", ratings_api.propias, name="api-calificaciones-propias"),
     path("api/v1/citas/<int:cita_id>/calificacion/", ratings_api.registrar, name="api-calificar-cita"),
     path("api/v1/reportes/resumen/", reports_api.resumen, name="api-reportes-resumen"),
+    path("api/v1/reportes/detalle/<str:kind>/", report_detail, name="api-reportes-detalle"),
     # API JSON Juan: autenticacion, usuarios y permisos.
     path("api/v1/", include("usuarios.api_urls")),
 

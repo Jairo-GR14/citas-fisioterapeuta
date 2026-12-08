@@ -39,6 +39,7 @@ export function createUseCases({ sessionRepository, dashboardRepository, ...mast
       listMyRatings: completionCall('listMyRatings', ['PACIENTE']),
       saveRating: completionCall('saveRating', ['PACIENTE']),
       getBasicReport: completionCall('getBasicReport', ['ADMINISTRADOR']),
+      getDetailedReport: completionCall('getDetailedReport', ['ADMINISTRADOR']),
       getOwnProfile: completionCall('getOwnProfile', allRoles),
       updateOwnProfile: completionCall('updateOwnProfile', allRoles),
       changeOwnPassword: completionCall('changeOwnPassword', allRoles),

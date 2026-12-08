@@ -1,3 +1,4 @@
+import { getDetailedReport } from './report-detail.js';
 import { AppError } from '../../domain/errors.js';
 import { validateRating } from '../../domain/schemas/completion.js';
 import { isId, malformed, rows } from './salazar-dto.js';
@@ -81,6 +82,9 @@ export function createCompletionApiRepository(transport) {
       const p = await request(user, `/citas/${target}/calificacion/`, {method:'POST',body:valid.values});
       if (id(p.item?.appointmentId) !== target) malformed();
       return {item:rating(p.item), mode:'api'};
+    },
+    async getDetailedReport(user, args) {
+      return getDetailedReport(transport, user, args);
     },
     async getBasicReport(user) {
       const p = await request(user, '/reportes/resumen/');

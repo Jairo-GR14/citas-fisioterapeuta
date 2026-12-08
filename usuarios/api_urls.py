@@ -1,8 +1,11 @@
 """API JSON de identidad y cuentas; propiedad del equipo de Juan."""
 from django.urls import path
-from . import api_views, account_api
+from . import api_views, account_api, recovery_api
 
 urlpatterns = [
+    path('auth/recovery/', recovery_api.request_recovery, name='api_request_recovery'),
+    path('auth/recovery/confirm/', recovery_api.confirm_recovery, name='api_confirm_recovery'),
+    path('contacto-prioritario/', recovery_api.clinic_contact, name='api_clinic_contact'),
     path('auth/register/', account_api.register_patient, name='api_register_patient'),
     path('auth/profile/', account_api.own_profile, name='api_own_profile'),
     path('auth/csrf/', api_views.csrf_token, name='api_csrf'),

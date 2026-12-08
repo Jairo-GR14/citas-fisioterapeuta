@@ -43,6 +43,26 @@ export function createUseCases({ sessionRepository, dashboardRepository, ...mast
       getOwnProfile: completionCall('getOwnProfile', allRoles),
       updateOwnProfile: completionCall('updateOwnProfile', allRoles),
       changeOwnPassword: completionCall('changeOwnPassword', allRoles),
+      requestRecovery: async (data) => {
+        const result = await sessionRepository.request('/auth/recovery/', { method: 'POST', body: {email: data?.email} });
+        if (result?.ok !== true) throw new AppError('BAD_RESPONSE', 'Respuesta inesperada de recuperación.');
+        return {ok: true};
+      },
+      confirmRecovery: async (data) => {
+        const body = Object.fromEntries(['uid','token','new_password','confirm'].map(k => [k, data?.[k]]));
+        const result = await sessionRepository.request('/auth/recovery/confirm/', { method: 'POST', body });
+        if (result?.ok !== true) throw new AppError('BAD_RESPONSE', 'Respuesta inesperada de recuperación.');
+        return {ok: true};
+      },
+      getClinicContact: async () => {
+        const result = await sessionRepository.request('/contacto-prioritario/');
+        if (typeof result?.phone !== 'string' || typeof result?.email !== 'string' ||
+            (result.phone && !/^\+?[0-9]{7,15}$/.test(result.phone)) ||
+            (result.email && (result.email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(result.email)))) {
+          throw new AppError('BAD_RESPONSE', 'Contacto no válido.');
+        }
+        return {phone: result.phone, email: result.email};
+      },
       registerPatient: async (data) => {
         const result = await sessionRepository.request('/auth/register/', { method: 'POST', body: data });
         if (result?.ok !== true) throw new AppError('BAD_RESPONSE', 'No se confirmó el registro.');

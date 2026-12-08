@@ -161,6 +161,12 @@ MAILERS = {
 # CONFIGURACIÓN DE AUTENTICACIÓN
 # ==========================================
 
+# Sin origen configurado, no se habilita recuperación React.
+FISIO_RESET_ORIGIN = "http://127.0.0.1:5173" if DEBUG else ""
+PASSWORD_RESET_TIMEOUT = 1800
+FISIO_CLINIC_PHONE = os.environ.get("FISIO_CLINIC_PHONE", "")
+FISIO_CLINIC_EMAIL = os.environ.get("FISIO_CLINIC_EMAIL", "")
+
 LOGIN_URL = "usuarios:login"
 
 LOGIN_REDIRECT_URL = "usuarios:redireccion_por_rol"

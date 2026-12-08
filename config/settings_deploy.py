@@ -30,4 +30,9 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_NAME = "fisio_deploy_session"
 CSRF_COOKIE_NAME = "csrftoken"
 CSRF_TRUSTED_ORIGINS = []
-MAILERS = {"default": {"BACKEND": "django.core.mail.backends.dummy.EmailBackend"}}
+# Captura local sin SMTP ni acceso HTTP a los correos. No apto para producción.
+FISIO_RESET_ORIGIN = "http://127.0.0.1:8088"
+MAILERS = {"default": {
+    "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
+    "OPTIONS": {"file_path": "/app/local-mail"},
+}}

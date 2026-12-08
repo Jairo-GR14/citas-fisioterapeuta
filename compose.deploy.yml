@@ -28,6 +28,8 @@ services:
       FISIO_DB_PASSWORD: ${DEPLOY_DB_PASSWORD:?Define DEPLOY_DB_PASSWORD en el archivo local}
       FISIO_DB_HOST: postgres
       FISIO_DB_PORT: "5432"
+      FISIO_CLINIC_PHONE: ${DEPLOY_CLINIC_PHONE:-}
+      FISIO_CLINIC_EMAIL: ${DEPLOY_CLINIC_EMAIL:-}
     depends_on:
       postgres:
         condition: service_healthy

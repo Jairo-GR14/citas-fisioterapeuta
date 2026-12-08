@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider.jsx';
 import { DATA_MODE } from '../../infrastructure/data-mode.js';
 import { LoginPage } from '../auth/LoginPage.jsx';
 import { RegisterPage, ProfilePage } from '../auth/AccountPages.jsx';
+import { RecoveryPage, ResetPage, PriorityContactPage } from '../auth/RecoveryPages.jsx';
 import { UsersListPage, UsersCreatePage, UsersDetailPage } from '../users/UsersPages.jsx';
 import { DashboardPage } from '../dashboard/DashboardPage.jsx';
 import {
@@ -132,6 +133,7 @@ function ApplicationLayout({ onLogout, loggingOut }) {
           <nav aria-label="Navegación principal">
             <NavLink end to={homeForSession(session)}><span className="material-icons" aria-hidden="true">dashboard</span>Mi panel</NavLink>
             {API_MODE && <NavLink to="/perfil"><span className="material-icons" aria-hidden="true">person</span>Mi perfil</NavLink>}
+            {API_MODE && role === 'PACIENTE' && <NavLink to="/contacto-prioritario"><span className="material-icons" aria-hidden="true">contact_phone</span>Contacto prioritario</NavLink>}
             {API_MODE && role === 'ADMINISTRADOR' && <NavLink to="/usuarios"><span className="material-icons" aria-hidden="true">manage_accounts</span>Usuarios y roles</NavLink>}
             {API_MODE && featureLinksForSession(session, DATA_MODE).map(({ to, label, icon }) => (
               <NavLink key={to} to={to}>
@@ -213,7 +215,12 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<div id="public-content" tabIndex={-1}><PanelContent><SessionRedirect /></PanelContent></div>} />
         <Route path="/login" element={<div id="public-content" tabIndex={-1}><LoginRoute /></div>} />
-        {API_MODE && <Route path="/registro" element={<RegisterPage />} />}
+        {API_MODE && <>
+          <Route path="/registro" element={<RegisterPage />} />
+          <Route path="/recuperar-contrasena" element={<RecoveryPage />} />
+          <Route path="/restablecer-contrasena" element={<ResetPage />} />
+          <Route path="/contacto-prioritario" element={<PriorityContactPage />} />
+        </>}
         <Route element={<RequireSession>{layout}</RequireSession>}>
           {API_MODE && <Route path="/perfil" element={<PanelContent><ProfilePage /></PanelContent>} />}
           {Object.entries(PANEL_ROUTES).map(([role, path]) => <Route key={role} path={path} element={<RequireSession role={role}><PanelContent><DashboardPage /></PanelContent></RequireSession>} />)}

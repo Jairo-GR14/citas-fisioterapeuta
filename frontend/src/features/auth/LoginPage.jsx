@@ -144,7 +144,9 @@ export function LoginPage() {
             </Button>
             <p className="auth-status" role="status" aria-live="polite">{disabled ? (API_MODE ? 'Consultando Django…' : 'Validando el acceso simulado…') : status}</p>
           </form>
-          {API_MODE && <p><Link to="/registro">Crear cuenta de paciente</Link></p>}
+          {API_MODE && <><p><Link to="/registro">Crear cuenta de paciente</Link></p>
+            <p><Link to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link></p>
+            <p><Link to="/contacto-prioritario">Contacto prioritario</Link></p></>}
         </Card>
         {!API_MODE && <aside className="auth-demo" aria-labelledby="demo-heading">
           <h2 id="demo-heading">Elige una cuenta de prueba</h2>

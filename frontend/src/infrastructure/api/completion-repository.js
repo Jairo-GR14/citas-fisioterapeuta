@@ -36,9 +36,25 @@ function report(r) {
   if (Object.values(statusCounts).reduce((a,b)=>a+b,0) !== result.appointments || result.completedWithoutFinalCost > statusCounts.FINALIZADA) malformed();
   return {...result, statusCounts, averageRating: average};
 }
+function profile(payload, user) {
+  const p = payload?.user;
+  if (!p || id(p.id) !== String(user.id) || p.role !== user.role || p.activo !== true) malformed();
+  return Object.fromEntries(['username','first_name','last_name','email','telefono'].map(k => [k,text(p[k])]));
+}
 export function createCompletionApiRepository(transport) {
   const request = async (user, path, options) => identity(await transport.request(path, options), user);
   return Object.freeze({
+    async getOwnProfile(user) {
+      return profile(await transport.request('/auth/profile/'), user);
+    },
+    async updateOwnProfile(user, data) {
+      return profile(await transport.request('/auth/profile/', {method:'PATCH',body:data}), user);
+    },
+    async changeOwnPassword(user, data) {
+      const result = await transport.request('/auth/change-password/', {method:'POST',body:data});
+      if (result?.ok !== true) malformed();
+      return {ok:true};
+    },
     async listMyNotifications(user) {
       const p = await request(user, '/notificaciones/');
       return { items: rows(p.items, notification), unreadCount: count(p.unreadCount), mode: 'api' };

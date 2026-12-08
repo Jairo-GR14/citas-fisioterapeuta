@@ -3,6 +3,7 @@ import { Link, matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation,
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { DATA_MODE } from '../../infrastructure/data-mode.js';
 import { LoginPage } from '../auth/LoginPage.jsx';
+import { RegisterPage, ProfilePage } from '../auth/AccountPages.jsx';
 import { UsersListPage, UsersCreatePage, UsersDetailPage } from '../users/UsersPages.jsx';
 import { DashboardPage } from '../dashboard/DashboardPage.jsx';
 import {
@@ -130,6 +131,7 @@ function ApplicationLayout({ onLogout, loggingOut }) {
           <div className="nav-sidebar-heading"><p className="ui-eyebrow">Mi espacio</p><Badge tone="success">{roleLabel}</Badge></div>
           <nav aria-label="Navegación principal">
             <NavLink end to={homeForSession(session)}><span className="material-icons" aria-hidden="true">dashboard</span>Mi panel</NavLink>
+            {API_MODE && <NavLink to="/perfil"><span className="material-icons" aria-hidden="true">person</span>Mi perfil</NavLink>}
             {API_MODE && role === 'ADMINISTRADOR' && <NavLink to="/usuarios"><span className="material-icons" aria-hidden="true">manage_accounts</span>Usuarios y roles</NavLink>}
             {API_MODE && featureLinksForSession(session, DATA_MODE).map(({ to, label, icon }) => (
               <NavLink key={to} to={to}>
@@ -177,7 +179,7 @@ export function AppRoutes() {
   const hasLayout = session && (
     Object.values(PANEL_ROUTES).includes(location.pathname)
     || ['/componentes', '/acceso-denegado'].includes(location.pathname)
-    || (API_MODE && isRealUsersPath(location.pathname))
+    || (API_MODE && (isRealUsersPath(location.pathname) || location.pathname === '/perfil'))
     || [...MASTER_ROUTES, ...APPOINTMENT_ROUTES, ...CLINICAL_ROUTES, ...COMPLETION_ROUTES].some(({ path }) => matchPath(path, location.pathname))
   );
   async function handleLogout() {
@@ -211,7 +213,9 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<div id="public-content" tabIndex={-1}><PanelContent><SessionRedirect /></PanelContent></div>} />
         <Route path="/login" element={<div id="public-content" tabIndex={-1}><LoginRoute /></div>} />
+        {API_MODE && <Route path="/registro" element={<RegisterPage />} />}
         <Route element={<RequireSession>{layout}</RequireSession>}>
+          {API_MODE && <Route path="/perfil" element={<PanelContent><ProfilePage /></PanelContent>} />}
           {Object.entries(PANEL_ROUTES).map(([role, path]) => <Route key={role} path={path} element={<RequireSession role={role}><PanelContent><DashboardPage /></PanelContent></RequireSession>} />)}
           {API_MODE && <>
             <Route path="/usuarios" element={<RequireSession role="ADMINISTRADOR"><PanelContent><UsersListPage /></PanelContent></RequireSession>} />

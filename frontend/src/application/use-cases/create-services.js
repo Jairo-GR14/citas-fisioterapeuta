@@ -39,6 +39,14 @@ export function createUseCases({ sessionRepository, dashboardRepository, ...mast
       listMyRatings: completionCall('listMyRatings', ['PACIENTE']),
       saveRating: completionCall('saveRating', ['PACIENTE']),
       getBasicReport: completionCall('getBasicReport', ['ADMINISTRADOR']),
+      getOwnProfile: completionCall('getOwnProfile', allRoles),
+      updateOwnProfile: completionCall('updateOwnProfile', allRoles),
+      changeOwnPassword: completionCall('changeOwnPassword', allRoles),
+      registerPatient: async (data) => {
+        const result = await sessionRepository.request('/auth/register/', { method: 'POST', body: data });
+        if (result?.ok !== true) throw new AppError('BAD_RESPONSE', 'No se confirmó el registro.');
+        return { ok: true };
+      },
     } : {}),
     // M?todos de la API real de Salazar.
     // Django conserva la autorizaci?n y validaci?n de cada endpoint.

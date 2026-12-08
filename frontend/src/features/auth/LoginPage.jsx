@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { LOGIN_SCHEMA, validateLogin } from '../../domain/schemas/login.js';
 import { DEMO_ACCOUNTS } from '../../infrastructure/mock/fixtures.js';
 import { DATA_MODE } from '../../infrastructure/data-mode.js';
@@ -144,6 +144,7 @@ export function LoginPage() {
             </Button>
             <p className="auth-status" role="status" aria-live="polite">{disabled ? (API_MODE ? 'Consultando Django…' : 'Validando el acceso simulado…') : status}</p>
           </form>
+          {API_MODE && <p><Link to="/registro">Crear cuenta de paciente</Link></p>}
         </Card>
         {!API_MODE && <aside className="auth-demo" aria-labelledby="demo-heading">
           <h2 id="demo-heading">Elige una cuenta de prueba</h2>

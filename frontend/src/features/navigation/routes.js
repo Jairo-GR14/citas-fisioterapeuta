@@ -117,7 +117,7 @@ export function featureLinksForSession(session, mode) {
 }
 
 export function routeTitle(pathname) {
-  const fixed = { '/login': 'Iniciar sesión', '/componentes': 'Catálogo de interfaz', '/acceso-denegado': 'Acceso denegado' };
+  const fixed = { '/login': 'Iniciar sesión', '/registro': 'Crear cuenta', '/perfil': 'Mi perfil', '/componentes': 'Catálogo de interfaz', '/acceso-denegado': 'Acceso denegado' };
   if (fixed[pathname]) return fixed[pathname];
   if (Object.values(PANEL_ROUTES).includes(pathname)) return 'Mi panel';
   return featureRoute(pathname)?.title ?? 'Página no encontrada';

@@ -17,7 +17,7 @@ export function AuthProvider({ children }) {
     };
   }, [controller]);
   const value = useMemo(() => ({
-    ...state, login: controller.login, logout: controller.logout,
+    ...state, login: controller.login, logout: controller.logout, refresh: controller.refresh,
   }), [state, controller]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

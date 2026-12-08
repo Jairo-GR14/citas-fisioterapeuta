@@ -52,6 +52,15 @@ export function createAuthController(services) {
       return () => listeners.delete(listener);
     },
     bootstrap: () => run('getSession'),
+    async refresh() {
+      const current = generation;
+      const previous = state.session;
+      if (!previous || state.loading) throw obsolete();
+      const session = await enqueue(() => services.getSession());
+      if (current !== generation || !session || session.user.id !== previous.user.id || session.user.role !== previous.user.role) throw obsolete();
+      publish({ session, loading: false });
+      return session;
+    },
     login: (credentials) => run('login', credentials),
     logout: () => run('logout'),
     invalidate() { generation += 1; },

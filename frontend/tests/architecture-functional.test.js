@@ -25,10 +25,16 @@ test('stable DI singleton and four exact role IDs', () => {
   for (const name of ['login', 'logout', 'getSession', 'getDashboard']) {
     assert.equal(typeof services[name], 'function', name);
   }
+  for (const name of ['registerPatient', 'getOwnProfile', 'updateOwnProfile', 'changeOwnPassword']) {
+    assert.equal(typeof services[name], 'function', name);
+  }
   assert.ok(Object.isFrozen(services));
   for (const [name, value] of Object.entries(services)) {
     assert.equal(typeof value, 'function', `Only public use cases, not state: ${name}`);
-    assert.doesNotMatch(name, /password|credential|token|repository|store|fixture|account/i);
+    // Operacion autorizada, no exposicion de credenciales.
+    if (name !== 'changeOwnPassword') {
+      assert.doesNotMatch(name, /password|credential|token|repository|store|fixture|account/i);
+    }
   }
 });
 

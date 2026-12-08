@@ -56,19 +56,27 @@ export function createUseCases({ sessionRepository, dashboardRepository, ...mast
       }
       const assertCurrent = async () => {
         const current = await sessionRepository.getSession();
-        if (requestedGeneration !== generation || !current || current.user.id !== session.user.id) {
+        if (requestedGeneration !== generation || !current || current.user.id !== session.user.id || current.user.role !== session.user.role ||
+            current.user.patientId !== session.user.patientId || current.user.physiotherapistId !== session.user.physiotherapistId) {
           throw new AppError('UNAUTHENTICATED', 'La sesión cambió. Vuelve a consultar el panel.');
         }
       };
       let snapshot;
       try {
-        snapshot = await dashboardRepository.getSnapshot(scenario);
+        if (session.mode === 'api') {
+          if (scenario !== 'default' || typeof dashboardRepository.getRealSnapshot !== 'function') {
+            throw new AppError('VALIDATION_ERROR', 'El panel real no admite escenarios simulados.');
+          }
+          snapshot = await dashboardRepository.getRealSnapshot(session.user);
+        } else {
+          snapshot = await dashboardRepository.getSnapshot(scenario);
+        }
       } catch (error) {
         await assertCurrent();
         throw error;
       }
       await assertCurrent();
-      return deriveDashboard(snapshot, session.user, scenario);
+      return session.mode === 'api' ? snapshot : deriveDashboard(snapshot, session.user, scenario);
     },
   });
 }

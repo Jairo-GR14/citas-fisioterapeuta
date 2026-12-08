@@ -7,7 +7,7 @@ import { createConsultationRepository } from '../infrastructure/api/consultation
 import { createRecipesRepository } from '../infrastructure/api/recipes-repository.js';
 import { createFollowupRepository } from '../infrastructure/api/followup-repository.js';
 import { DATA_MODE } from '../infrastructure/data-mode.js';
-import { AppError } from '../domain/errors.js';
+import { createDashboardRepository } from '../infrastructure/api/dashboard-repository.js';
 
 // Un solo modo por instancia. La identidad Django jamás se mezcla con registros mock.
 export function createServices(options = {}) {
@@ -23,11 +23,7 @@ export function createServices(options = {}) {
     consultationApiRepository: createConsultationRepository(sessionRepository),
     recipesApiRepository: createRecipesRepository(sessionRepository),
     followupApiRepository: createFollowupRepository(sessionRepository),
-    dashboardRepository: {
-      async getSnapshot() {
-        throw new AppError('API_PENDING', 'Los datos del panel están pendientes de conectar con Django.');
-      },
-    },
+    dashboardRepository: createDashboardRepository(sessionRepository),
   });
 }
 

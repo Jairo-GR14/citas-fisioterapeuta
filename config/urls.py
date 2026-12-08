@@ -2,9 +2,11 @@
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
+from administracion.dashboard_api import dashboard
 
 
 urlpatterns = [
+    path("api/v1/dashboard/", dashboard, name="api-dashboard"),
     # API JSON Juan: autenticacion, usuarios y permisos.
     path("api/v1/", include("usuarios.api_urls")),
 

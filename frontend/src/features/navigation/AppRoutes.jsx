@@ -204,7 +204,7 @@ export function AppRoutes() {
   return (
     <div className="nav-app">
       <a className="ui-skip-link" href={loading ? '#navigation-route-start' : hasLayout ? '#navigation-content' : '#public-content'}>Saltar al contenido principal</a>
-      {API_MODE ? <div className="nav-demo-banner"><strong>Sesión Django real · Entorno local</strong><span>La autenticación utiliza la API de Juan; usuarios y roles ya tienen API; pacientes, fisioterapeutas, horarios, citas y servicios ya tienen API; Consultas, valoraciones, recetas, tratamientos y progreso tienen conexión API; los dashboards siguen pendientes.</span><span>No utilices expedientes de pacientes reales para probar.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
+      {API_MODE ? <div className="nav-demo-banner"><strong>Sesión Django real · Entorno local</strong><span>La autenticación utiliza la API de Juan; usuarios y roles ya tienen API; pacientes, fisioterapeutas, horarios, citas y servicios ya tienen API; Consultas, valoraciones, recetas, tratamientos y progreso tienen conexión API; los dashboards consultan datos de Django.</span><span>No utilices expedientes de pacientes reales para probar.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
       {loggingOut && <p className="nav-operation" role="status">{API_MODE ? 'Cerrando sesión Django…' : 'Cerrando sesión de demostración…'}</p>}
       {logoutError && <div className="nav-operation" role="alert">{logoutError} <Button variant="secondary" onClick={() => setLogoutError('')}>Cerrar aviso</Button></div>}
       <div id="navigation-route-start" tabIndex={-1}>
@@ -212,7 +212,7 @@ export function AppRoutes() {
         <Route path="/" element={<div id="public-content" tabIndex={-1}><PanelContent><SessionRedirect /></PanelContent></div>} />
         <Route path="/login" element={<div id="public-content" tabIndex={-1}><LoginRoute /></div>} />
         <Route element={<RequireSession>{layout}</RequireSession>}>
-          {Object.entries(PANEL_ROUTES).map(([role, path]) => <Route key={role} path={path} element={<RequireSession role={role}><PanelContent>{API_MODE ? <RealApiPendingPage title="Panel" /> : <DashboardPage />}</PanelContent></RequireSession>} />)}
+          {Object.entries(PANEL_ROUTES).map(([role, path]) => <Route key={role} path={path} element={<RequireSession role={role}><PanelContent><DashboardPage /></PanelContent></RequireSession>} />)}
           {API_MODE && <>
             <Route path="/usuarios" element={<RequireSession role="ADMINISTRADOR"><PanelContent><UsersListPage /></PanelContent></RequireSession>} />
             <Route path="/usuarios/nuevo" element={<RequireSession role="ADMINISTRADOR"><PanelContent><UsersCreatePage /></PanelContent></RequireSession>} />

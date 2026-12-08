@@ -11,7 +11,8 @@ from datetime import datetime, timedelta
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, Value
+from django.db.models.functions import Concat
 from django.http import JsonResponse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
@@ -146,8 +147,13 @@ def citas_listar(request, user):
 
     buscar = request.GET.get('buscar', '').strip()
     if buscar:
-        citas = citas.filter(
-            Q(paciente__usuario__usuario__first_name__icontains=buscar)
+        citas = citas.alias(
+            nombre_completo_busqueda=Concat(
+                'paciente__usuario__usuario__first_name', Value(' '), 'paciente__usuario__usuario__last_name',
+            ),
+        ).filter(
+            Q(nombre_completo_busqueda__icontains=' '.join(buscar.split()))
+            | Q(paciente__usuario__usuario__first_name__icontains=buscar)
             | Q(paciente__usuario__usuario__last_name__icontains=buscar)
             | Q(servicio__nombre__icontains=buscar)
         )

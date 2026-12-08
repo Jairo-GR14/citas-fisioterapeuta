@@ -81,6 +81,29 @@ class PacientesAPITests(TestCase):
         self.assertEqual(items[0]['id'], str(self.paciente.pk))
         self.assertNotIn('antecedentes_medicos', items[0])
 
+    def test_busqueda_nombre_completo_conserva_campos_existentes(self):
+        self.perfil_paciente.telefono = '5551234567'
+        self.perfil_paciente.save(update_fields=['telefono'])
+        self.login(self.recepcion)
+        for buscar in ('Pedro Perez', 'pedro perez', 'Pedro   Perez',
+                       'dro Pe', 'Pedro', 'Perez', self.paciente_usuario.username,
+                       self.paciente_usuario.email, '5551234567'):
+            with self.subTest(buscar=buscar):
+                respuesta = self.client.get('/api/v1/pacientes/', {'buscar': buscar})
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertEqual([p['id'] for p in respuesta.json()['items']], [str(self.paciente.pk)])
+        respuesta = self.client.get('/api/v1/pacientes/', {'buscar': 'Pedro Lopez'})
+        self.assertEqual(respuesta.json()['items'], [])
+
+    def test_busqueda_nombre_completo_no_amplia_acceso_paciente(self):
+        self.login(self.paciente_usuario)
+        respuesta = self.client.get('/api/v1/pacientes/', {'buscar': 'Marta Lopez'})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.json()['items'], [])
+        respuesta = self.client.get('/api/v1/pacientes/', {'buscar': 'Pedro Perez'})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual([p['id'] for p in respuesta.json()['items']], [str(self.paciente.pk)])
+
     # =========================================================
     # ALTA
     # =========================================================

@@ -58,6 +58,50 @@ class CitasAPITests(DatosCitas):
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(len(respuesta.json()['items']), 1)
 
+    def _citas_busqueda(self):
+        for usuario, nombre, apellidos in (
+            (self.usuario_paciente, 'Pedro', 'Perez'),
+            (self.otro_usuario_paciente, 'Marta', 'Lopez'),
+        ):
+            usuario.first_name = nombre
+            usuario.last_name = apellidos
+            usuario.save(update_fields=['first_name', 'last_name'])
+        propia = self.crear_cita()
+        ajena = self.crear_cita(paciente=self.otro_paciente,
+                               fisioterapeuta=self.otro_fisio, servicio=self.otro_servicio)
+        return propia, ajena
+
+    def test_busqueda_nombre_completo_y_filtros_citas(self):
+        propia, ajena = self._citas_busqueda()
+        for buscar in ('Pedro Perez', 'pedro perez', 'Pedro   Perez', 'dro Pe',
+                       'Pedro', 'Perez', self.servicio.nombre):
+            with self.subTest(buscar=buscar):
+                respuesta = self.client.get('/api/v1/citas/', {
+                    'buscar': buscar, 'fecha': self.fecha_futura.isoformat(),
+                    'estado': Cita.Estado.PROGRAMADA,
+                })
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertEqual([c['id'] for c in respuesta.json()['items']], [str(propia.pk)])
+        for filtros in ({'fecha': self.fecha_pasada.isoformat()}, {'estado': Cita.Estado.CANCELADA}):
+            respuesta = self.client.get('/api/v1/citas/', {'buscar': 'Pedro Perez', **filtros})
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertEqual(respuesta.json()['items'], [])
+        self.client.force_login(self.recepcionista)
+        respuesta = self.client.get('/api/v1/citas/', {'buscar': 'Marta Lopez'})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual([c['id'] for c in respuesta.json()['items']], [str(ajena.pk)])
+
+    def test_busqueda_nombre_completo_no_amplia_acceso_citas(self):
+        propia, _ = self._citas_busqueda()
+        for usuario in (self.usuario_paciente, self.usuario_fisio):
+            self.client.force_login(usuario)
+            respuesta = self.client.get('/api/v1/citas/', {'buscar': 'Marta Lopez'})
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertEqual(respuesta.json()['items'], [])
+            respuesta = self.client.get('/api/v1/citas/', {'buscar': 'Pedro Perez'})
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertEqual([c['id'] for c in respuesta.json()['items']], [str(propia.pk)])
+
     # =========================================================
     # CREAR CITA
     # =========================================================

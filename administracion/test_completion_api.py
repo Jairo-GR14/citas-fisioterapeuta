@@ -2,6 +2,7 @@ import json
 from decimal import Decimal
 from datetime import time
 
+from django.contrib.auth import get_user_model
 from django.test import Client
 from django.utils import timezone
 
@@ -9,6 +10,7 @@ from calificaciones.models import Calificacion
 from citas.models import Cita
 from citas.tests import DatosCitas
 from notificaciones.models import Notificacion
+from usuarios.models import PerfilUsuario
 
 
 class CompletionApiTests(DatosCitas):
@@ -52,6 +54,38 @@ class CompletionApiTests(DatosCitas):
         self.assertEqual([r['id'] for r in response.json()['items']], [str(self.own.pk)])
         self.assertNotIn('NO MOSTRAR', str(response.json()))
         self.assertEqual(self.client.get(self.notices, {'userId':self.otro_usuario_paciente.pk}).status_code, 400)
+
+    def test_notifications_superuser_without_profile_has_empty_inbox(self):
+        user = get_user_model().objects.create_superuser(username='super_notices')
+        self.client.force_login(user)
+        response = self.client.get(self.notices)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('no-store', response['Cache-Control'])
+        self.assertEqual(response.json(), {
+            'mode': 'api', 'userId': str(user.pk), 'role': 'ADMINISTRADOR',
+            'unreadCount': 0, 'items': [],
+        })
+        self.assertEqual(self.client.get(self.notices, {'userId': self.otro_usuario_paciente.pk}).status_code, 400)
+        self.assertEqual(self.post(f'{self.notices}{self.other.pk}/leer/').status_code, 404)
+        response = self.post(f'{self.notices}leer-todas/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['updated'], 0)
+        self.assertEqual(response.json()['unreadCount'], 0)
+        self.assertFalse(PerfilUsuario.objects.filter(usuario=user).exists())
+        self.own.refresh_from_db()
+        self.other.refresh_from_db()
+        self.assertFalse(self.own.leida)
+        self.assertFalse(self.other.leida)
+
+    def test_notifications_profileless_regular_and_inactive_superuser_denied(self):
+        user = get_user_model().objects.create_user(username='ordinary_notices')
+        superuser = get_user_model().objects.create_superuser(username='inactive_super_notices')
+        PerfilUsuario.objects.create(usuario=superuser, rol=PerfilUsuario.Rol.ADMINISTRADOR, activo=False)
+        for account in (user, superuser):
+            self.client.force_login(account)
+            self.assertEqual(self.client.get(self.notices).status_code, 403)
+            self.assertEqual(self.post(f'{self.notices}leer-todas/').status_code, 403)
+            self.assertEqual(self.post(f'{self.notices}{self.other.pk}/leer/').status_code, 403)
 
     def test_notifications_own_mark_read_idempotent(self):
         self.client.force_login(self.usuario_paciente)

@@ -11,7 +11,8 @@ import json
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, Value
+from django.db.models.functions import Concat
 from django.http import JsonResponse
 from django.utils import timezone
 
@@ -160,8 +161,13 @@ def pacientes_listar(request, user):
 
     buscar = request.GET.get('buscar', '').strip()
     if buscar:
-        pacientes = pacientes.filter(
-            Q(usuario__usuario__first_name__icontains=buscar)
+        pacientes = pacientes.alias(
+            nombre_completo_busqueda=Concat(
+                'usuario__usuario__first_name', Value(' '), 'usuario__usuario__last_name',
+            ),
+        ).filter(
+            Q(nombre_completo_busqueda__icontains=' '.join(buscar.split()))
+            | Q(usuario__usuario__first_name__icontains=buscar)
             | Q(usuario__usuario__last_name__icontains=buscar)
             | Q(usuario__usuario__username__icontains=buscar)
             | Q(usuario__usuario__email__icontains=buscar)

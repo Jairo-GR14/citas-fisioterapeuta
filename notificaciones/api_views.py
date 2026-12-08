@@ -17,10 +17,16 @@ def _context(request, methods):
         return None, None, denied
     role = rol_de_usuario(user)
     profile = getattr(user, 'perfil', None)
-    if profile is None or role not in PerfilUsuario.Rol.values:
+    if role not in PerfilUsuario.Rol.values:
         return None, None, error('FORBIDDEN', 'Se requiere un perfil activo.', 403)
     if request.GET:
         return None, None, error('VALIDATION_ERROR', 'No se admiten filtros externos.', 400)
+    if profile is None:
+        # A superuser without a profile has no notification owner. Do not
+        # create a profile on read or expose any other user's notifications.
+        if not user.is_superuser:
+            return None, None, error('FORBIDDEN', 'Se requiere un perfil activo.', 403)
+        return user, Notificacion.objects.none(), None
     return user, Notificacion.objects.filter(usuario=profile), None
 
 

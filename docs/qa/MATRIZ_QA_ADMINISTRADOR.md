@@ -1,15 +1,15 @@
-# Matriz QA administrador — corrida 2026-12-08T06-09-39-425Z-ba9f7a8a
+# Matriz QA administrador — corrida 2026-12-08T06-28-28-218Z-ae655626
 
-Referencia ddf272fa9da2c958cf7b0713e339ad90dc694361. [HTML](evidencias/admin-v2/2026-12-08T06-09-39-425Z-ba9f7a8a/index.html), [JSON](evidencias/admin-v2/2026-12-08T06-09-39-425Z-ba9f7a8a/resumen.json).
-Dictamen automático: **NO APROBADO**. Auditoría: passed.
-Planificados80; ejecutados80; PASS77; FAIL3;
+Referencia c5a9c1382e0c75a3054287c8d67fd21ffd50c8dd. [HTML](evidencias/admin-v2/2026-12-08T06-28-28-218Z-ae655626/index.html), [JSON](evidencias/admin-v2/2026-12-08T06-28-28-218Z-ae655626/resumen.json).
+Dictamen automático: **APROBADO**. Auditoría: passed.
+Planificados80; ejecutados80; PASS80; FAIL0;
 omitidos0; bloqueados0; interrumpidos0; no ejecutados0.
 Intentos80; reintentos0. Los intentos se conservan dentro de cada caso en el JSON.
 
 | Caso | Resultado | Intentos |
 |---|---|---|
 | F búsqueda citas nombre [BUG-004] | passed | 1 |
-| F búsqueda citas nombre completo [BUG-004] | failed | 1 |
+| F búsqueda citas nombre completo [BUG-004] | passed | 1 |
 | F búsqueda citas servicio [BUG-004] | passed | 1 |
 | F listado filtros fecha estado detalle y agenda | passed | 1 |
 | F reserva React confirmación reprogramación cancelación persistente | passed | 1 |
@@ -46,7 +46,7 @@ Intentos80; reintentos0. Los intentos se conservan dentro de cada caso en el JSO
 | J geometría: controles de navegación y formularios sin superposición central | passed | 1 |
 | C búsqueda paciente por nombre [BUG-002] | passed | 1 |
 | C búsqueda paciente por apellidos [BUG-002] | passed | 1 |
-| C búsqueda paciente por nombre completo [BUG-002] | failed | 1 |
+| C búsqueda paciente por nombre completo [BUG-002] | passed | 1 |
 | C búsqueda paciente por usuario [BUG-002] | passed | 1 |
 | C búsqueda paciente por correo [BUG-002] | passed | 1 |
 | C búsqueda paciente por teléfono [BUG-002] | passed | 1 |
@@ -60,7 +60,7 @@ Intentos80; reintentos0. Los intentos se conservan dentro de cada caso en el JSO
 | E precio inválido 1000000 UI y Django | passed | 1 |
 | C paciente con citas no se puede desactivar | passed | 1 |
 | G notificaciones contador leer una todas persistencia y aislamiento | passed | 1 |
-| BUG-006 superusuario sin perfil: notificaciones deben ser utilizables como administrador | failed | 1 |
+| BUG-006 superusuario sin perfil: notificaciones deben ser utilizables como administrador | passed | 1 |
 | H01 reportes: agregados conocidos y privacidad API/UI | passed | 1 |
 | BUG-001 confirmación de desactivación correctamente acentuada | passed | 1 |
 | BUG-003 cancelar edición correctamente acentuado | passed | 1 |

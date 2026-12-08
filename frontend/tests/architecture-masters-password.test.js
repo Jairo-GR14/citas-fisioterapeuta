@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { validatePassword, normalizePassword } from '../src/domain/password-policy.js';
 import common from '../src/domain/data/common-passwords.js';
 import unicode from '../src/domain/data/python-unicode.js';
@@ -37,7 +38,7 @@ test('stdlib Python reference: full corpus + Unicode and deterministic similarit
     const text = () => Array.from({ length: rand(30) }, () => alphabet[rand(alphabet.length)]).join('');
     vectors.push({ password: text(), user: { username: text(), first_name: text(), last_name: text(), email: text() } });
   }
-  const reference = spawnSync('python', [new URL('./password-reference.py', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')],
+  const reference = spawnSync('python', [fileURLToPath(new URL('./password-reference.py', import.meta.url))],
     { input: JSON.stringify(vectors), encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   assert.equal(reference.status, 0, reference.stderr);
   const expected = JSON.parse(reference.stdout);

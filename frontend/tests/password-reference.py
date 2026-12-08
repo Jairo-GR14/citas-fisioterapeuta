@@ -8,12 +8,13 @@ import json
 from pathlib import Path
 import re
 import sys
+import sysconfig
 from difflib import SequenceMatcher
 
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8")
 
-path = Path(__file__).resolve().parents[2] / ".venv/Lib/site-packages/django/contrib/auth/common-passwords.txt.gz"
+path = Path(sysconfig.get_path("purelib")) / "django" / "contrib" / "auth" / "common-passwords.txt.gz"
 with gzip.open(path, "rt", encoding="utf-8") as stream:
     corpus = {line.strip() for line in stream}
 

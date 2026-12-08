@@ -7,6 +7,12 @@ from usuarios.decorators import rol_requerido
 
 from .forms import ProgresoForm
 from .models import Progreso
+from tratamientos.seguridad_html import (
+    actualizar_con_revision,
+    exigir_fisioterapeuta_asignado,
+)
+from usuarios.models import PerfilUsuario
+from django.core.exceptions import PermissionDenied
 
 
 # =========================================================
@@ -20,6 +26,7 @@ def registrar_progreso(request, consulta_id):
         request,
         consulta_id,
     )
+    exigir_fisioterapeuta_asignado(request, consulta.cita)
 
     # Comprobar que la consulta esté en proceso
     if consulta.cita.estado != Cita.Estado.EN_PROCESO:
@@ -92,57 +99,54 @@ def registrar_progreso(request, consulta_id):
 
 @rol_requerido(["ADMINISTRADOR", "FISIOTERAPEUTA"])
 def editar_progreso(request, consulta_id):
+    consulta = obtener_consulta(request, consulta_id)
+    exigir_fisioterapeuta_asignado(request, consulta.cita)
 
-    consulta = obtener_consulta(
-        request,
-        consulta_id,
-    )
+    progreso = get_object_or_404(Progreso, consulta=consulta)
 
-    progreso = get_object_or_404(
-        Progreso,
-        consulta=consulta,
-    )
-
-    # No permitir cambios en consultas finalizadas
     if consulta.cita.estado != Cita.Estado.EN_PROCESO:
+        messages.error(request, "No puedes modificar progreso de una consulta finalizada.")
+        return redirect("progreso:detalle_progreso", consulta_id=consulta.id)
 
-        messages.error(
-            request,
-            "No puedes modificar el progreso de "
-            "una consulta que ya no está en proceso.",
-        )
-
-        return redirect(
-            "progreso:detalle_progreso",
-            consulta_id=consulta.id,
-        )
+    error_concurrencia = None
+    codigo = 200
+    revision = progreso.fecha_actualizacion.isoformat()
 
     if request.method == "POST":
+        formulario = ProgresoForm(request.POST, instance=progreso)
+        version_solicitada = request.POST.get("expectedRevision", "")
 
-        formulario = ProgresoForm(
-            request.POST,
-            instance=progreso,
-        )
-
-        if formulario.is_valid():
-
-            formulario.save()
-
-            messages.success(
-                request,
-                "Progreso actualizado correctamente.",
+        if version_solicitada != revision:
+            codigo = 409
+            revision = ""  # No permitirá volver a enviar sin recargar la página.
+            error_concurrencia = (
+                "El progreso cambió desde que abriste esta página. "
+                "Recarga para consultar la última versión antes de editar."
             )
+        elif formulario.is_valid():
+            validado = formulario.save(commit=False)
+            campos = {
+                campo: getattr(validado, campo)
+                for campo in ProgresoForm.Meta.fields
+            }
+            resultado = actualizar_con_revision(request, consulta.cita, progreso, campos)
 
-            return redirect(
-                "progreso:detalle_progreso",
-                consulta_id=consulta.id,
+            if resultado == "ok":
+                messages.success(request, "Progreso actualizado correctamente.")
+                return redirect("progreso:detalle_progreso", consulta_id=consulta.id)
+
+            if resultado == "estado":
+                messages.error(request, "La cita ya no está en proceso.")
+                return redirect("progreso:detalle_progreso", consulta_id=consulta.id)
+
+            codigo = 409
+            revision = ""
+            error_concurrencia = (
+                "Otra edición se guardó antes que la tuya. "
+                "Recarga la página para evitar sobrescribir datos."
             )
-
     else:
-
-        formulario = ProgresoForm(
-            instance=progreso,
-        )
+        formulario = ProgresoForm(instance=progreso)
 
     return render(
         request,
@@ -153,7 +157,10 @@ def editar_progreso(request, consulta_id):
             "consulta": consulta,
             "cita": consulta.cita,
             "es_edicion": True,
+            "revision": revision,
+            "error_concurrencia": error_concurrencia,
         },
+        status=codigo,
     )
 
 
@@ -168,6 +175,7 @@ def detalle_progreso(request, consulta_id):
         request,
         consulta_id,
     )
+    exigir_fisioterapeuta_asignado(request, consulta.cita)
 
     progreso = get_object_or_404(
         Progreso,
@@ -192,7 +200,17 @@ def detalle_progreso(request, consulta_id):
 @rol_requerido(["PACIENTE"])
 def progreso_paciente(request, consulta_id):
 
-    # El paciente únicamente puede consultar su propio progreso
+    # El decorador general permite superusuarios; este endpoint clínico no.
+    perfil = getattr(request.user, "perfil", None)
+    if (
+        request.user.is_superuser
+        or perfil is None
+        or not perfil.activo
+        or perfil.rol != PerfilUsuario.Rol.PACIENTE
+    ):
+        raise PermissionDenied("Acceso exclusivo del paciente activo.")
+
+    # El paciente únicamente puede consultar su propio progreso.
     progreso = get_object_or_404(
         Progreso.objects.select_related(
             "consulta",
@@ -202,6 +220,7 @@ def progreso_paciente(request, consulta_id):
         ),
         consulta_id=consulta_id,
         consulta__cita__paciente__usuario__usuario=request.user,
+        consulta__cita__paciente__activo=True,
     )
 
     consulta = progreso.consulta

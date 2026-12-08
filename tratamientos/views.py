@@ -7,6 +7,7 @@ from usuarios.decorators import rol_requerido
 
 from .forms import TratamientoForm
 from .models import Tratamiento
+from .seguridad_html import actualizar_con_revision, exigir_fisioterapeuta_asignado
 
 
 # =========================================================
@@ -29,6 +30,7 @@ def obtener_tratamiento(request, tratamiento_id):
         request,
         tratamiento.consulta.cita,
     )
+    exigir_fisioterapeuta_asignado(request, tratamiento.consulta.cita)
 
     return tratamiento
 
@@ -44,6 +46,7 @@ def registrar_tratamiento(request, consulta_id):
         request,
         consulta_id,
     )
+    exigir_fisioterapeuta_asignado(request, consulta.cita)
 
     if consulta.cita.estado != Cita.Estado.EN_PROCESO:
 
@@ -130,53 +133,65 @@ def detalle_tratamiento(request, tratamiento_id):
 
 @rol_requerido(["ADMINISTRADOR", "FISIOTERAPEUTA"])
 def editar_tratamiento(request, tratamiento_id):
-
-    tratamiento = obtener_tratamiento(
-        request,
-        tratamiento_id,
-    )
-
+    tratamiento = obtener_tratamiento(request, tratamiento_id)
     consulta = tratamiento.consulta
 
     if consulta.cita.estado != Cita.Estado.EN_PROCESO:
-
         messages.error(
             request,
-            "No puedes modificar tratamientos "
-            "de una consulta que ya no está en proceso.",
+            "No puedes modificar tratamientos de una consulta que ya no está en proceso.",
         )
-
         return redirect(
             "tratamientos:detalle_tratamiento",
             tratamiento_id=tratamiento.id,
         )
 
+    error_concurrencia = None
+    codigo = 200
+    revision = tratamiento.fecha_actualizacion.isoformat()
+
     if request.method == "POST":
+        formulario = TratamientoForm(request.POST, instance=tratamiento)
+        version_solicitada = request.POST.get("expectedRevision", "")
 
-        formulario = TratamientoForm(
-            request.POST,
-            instance=tratamiento,
-        )
-
-        if formulario.is_valid():
-
-            formulario.save()
-
-            messages.success(
-                request,
-                "Tratamiento actualizado correctamente.",
+        # El formulario puede estar abierto cuando otra persona edite el registro.
+        if version_solicitada != revision:
+            codigo = 409
+            revision = ""  # Obliga a recargar antes de volver a guardar.
+            error_concurrencia = (
+                "El tratamiento cambió desde que abriste esta página. "
+                "Recarga para consultar la última versión antes de editar."
             )
+        elif formulario.is_valid():
+            validado = formulario.save(commit=False)
+            campos = {
+                campo: getattr(validado, campo)
+                for campo in TratamientoForm.Meta.fields
+            }
+            resultado = actualizar_con_revision(request, consulta.cita, tratamiento, campos)
 
-            return redirect(
-                "tratamientos:detalle_tratamiento",
-                tratamiento_id=tratamiento.id,
+            if resultado == "ok":
+                messages.success(request, "Tratamiento actualizado correctamente.")
+                return redirect(
+                    "tratamientos:detalle_tratamiento",
+                    tratamiento_id=tratamiento.id,
+                )
+
+            if resultado == "estado":
+                messages.error(request, "La cita ya no está en proceso.")
+                return redirect(
+                    "tratamientos:detalle_tratamiento",
+                    tratamiento_id=tratamiento.id,
+                )
+
+            codigo = 409
+            revision = ""
+            error_concurrencia = (
+                "Otra edición se guardó antes que la tuya. "
+                "Recarga la página para evitar sobrescribir datos."
             )
-
     else:
-
-        formulario = TratamientoForm(
-            instance=tratamiento
-        )
+        formulario = TratamientoForm(instance=tratamiento)
 
     return render(
         request,
@@ -186,7 +201,10 @@ def editar_tratamiento(request, tratamiento_id):
             "tratamiento": tratamiento,
             "consulta": consulta,
             "cita": consulta.cita,
+            "revision": revision,
+            "error_concurrencia": error_concurrencia,
         },
+        status=codigo,
     )
 
 
@@ -201,6 +219,7 @@ def historial_tratamientos(request, consulta_id):
         request,
         consulta_id,
     )
+    exigir_fisioterapeuta_asignado(request, consulta.cita)
 
     tratamientos = (
         Tratamiento.objects.filter(

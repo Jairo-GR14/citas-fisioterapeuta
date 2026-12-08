@@ -461,6 +461,7 @@ class ProgresoVistasTests(TestCase):
             self.datos_validos(
                 movilidad="Movilidad recuperada.",
                 nivel_dolor="2",
+                expectedRevision=self.progreso.fecha_actualizacion.isoformat(),
             ),
         )
 
@@ -484,7 +485,10 @@ class ProgresoVistasTests(TestCase):
     def test_edicion_invalida_no_guarda(self):
         respuesta = self.client.post(
             self.url_edicion(),
-            self.datos_validos(nivel_dolor="-5"),
+            self.datos_validos(
+                nivel_dolor="-5",
+                expectedRevision=self.progreso.fecha_actualizacion.isoformat(),
+            ),
         )
 
         self.assertEqual(respuesta.status_code, 200)
@@ -575,21 +579,51 @@ class ProgresoVistasTests(TestCase):
     # 13. ADMINISTRADOR PUEDE REGISTRAR PROGRESO
     # =====================================================
 
-    def test_administrador_puede_registrar_progreso(self):
+    def test_administrador_no_puede_registrar_progreso(self):
         self.client.force_login(self.admin)
+        respuesta = self.client.post(self.url_registro(), self.datos_validos())
+        self.assertEqual(respuesta.status_code, 403)
+        self.assertFalse(Progreso.objects.filter(consulta=self.consulta_nueva).exists())
 
+    def test_superusuario_no_puede_ver_progreso_clinico(self):
+        Usuario = get_user_model()
+        superusuario = Usuario.objects.create_superuser(
+            username="supervisor_seguridad_progreso", email="supervisor@example.test",
+            password="Prueba12345!",
+        )
+        self.client.force_login(superusuario)
+        self.assertEqual(self.client.get(self.url_detalle()).status_code, 403)
+
+    def test_edicion_html_requiere_revision_y_rechaza_obsoleta(self):
+        from datetime import timedelta
+
+        respuesta_get = self.client.get(self.url_edicion())
+        self.assertContains(respuesta_get, 'name="expectedRevision"')
+        revision_vieja = self.progreso.fecha_actualizacion.isoformat()
+        Progreso.objects.filter(pk=self.progreso.pk).update(
+            movilidad="Movilidad vigente",
+            fecha_actualizacion=self.progreso.fecha_actualizacion + timedelta(seconds=3),
+        )
         respuesta = self.client.post(
-            self.url_registro(),
-            self.datos_validos(),
+            self.url_edicion(),
+            self.datos_validos(
+                movilidad="Movilidad obsoleta", expectedRevision=revision_vieja,
+            ),
         )
+        self.assertEqual(respuesta.status_code, 409)
+        self.progreso.refresh_from_db()
+        self.assertEqual(self.progreso.movilidad, "Movilidad vigente")
 
-        self.assertEqual(respuesta.status_code, 302)
+    def test_edicion_html_sin_revision_no_guarda(self):
+        respuesta = self.client.post(self.url_edicion(), self.datos_validos())
+        self.assertEqual(respuesta.status_code, 409)
+        self.progreso.refresh_from_db()
+        self.assertEqual(self.progreso.nivel_dolor, 5)
 
-        self.assertTrue(
-            Progreso.objects.filter(
-                consulta=self.consulta_nueva
-            ).exists()
-        )
+    def test_fisioterapeuta_desactivado_no_ve_progreso(self):
+        self.fisio.activo = False
+        self.fisio.save(update_fields=["activo"])
+        self.assertEqual(self.client.get(self.url_detalle()).status_code, 403)
 
     # =====================================================
     # 14. PACIENTE VE SU PROPIO PROGRESO

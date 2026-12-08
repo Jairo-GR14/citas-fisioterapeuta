@@ -393,7 +393,8 @@ class TratamientoVistasTests(TestCase):
         respuesta = self.client.post(
             self.url_edicion(),
             self.datos_validos(
-                nombre="Tratamiento actualizado"
+                nombre="Tratamiento actualizado",
+                expectedRevision=self.tratamiento.fecha_actualizacion.isoformat(),
             ),
         )
 
@@ -419,7 +420,8 @@ class TratamientoVistasTests(TestCase):
         respuesta = self.client.post(
             self.url_edicion(),
             self.datos_validos(
-                fecha_fin="2026-11-01"
+                fecha_fin="2026-11-01",
+                expectedRevision=self.tratamiento.fecha_actualizacion.isoformat(),
             ),
         )
 
@@ -586,31 +588,59 @@ class TratamientoVistasTests(TestCase):
     # PRUEBA: ADMINISTRADOR PUEDE GESTIONAR
     # =====================================================
 
-    def test_admin_puede_acceder_a_historial_y_registrar(self):
+    def test_admin_no_puede_acceder_a_historial_ni_registrar(self):
         self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(self.url_historial()).status_code, 403)
+        total = Tratamiento.objects.count()
+        respuesta = self.client.post(self.url_registro(), self.datos_validos())
+        self.assertEqual(respuesta.status_code, 403)
+        self.assertEqual(Tratamiento.objects.count(), total)
 
-        self.assertEqual(
-            self.client.get(
-                self.url_historial()
-            ).status_code,
-            200,
+    def test_superusuario_no_puede_ver_detalle_html(self):
+        Usuario = get_user_model()
+        superusuario = Usuario.objects.create_superuser(
+            username="supervisor_seguridad_tratamiento", email="supervisor@example.test",
+            password="Prueba12345!",
         )
+        self.client.force_login(superusuario)
+        self.assertEqual(self.client.get(self.url_detalle()).status_code, 403)
 
+    def test_edicion_html_requiere_revision_y_rechaza_obsoleta(self):
+        from datetime import timedelta
+
+        self.client.force_login(self.fisio_usuario)
+        respuesta_get = self.client.get(self.url_edicion())
+        self.assertContains(respuesta_get, 'name="expectedRevision"')
+        revision_vieja = self.tratamiento.fecha_actualizacion.isoformat()
+
+        Tratamiento.objects.filter(pk=self.tratamiento.pk).update(
+            nombre="Cambio vigente",
+            fecha_actualizacion=self.tratamiento.fecha_actualizacion + timedelta(seconds=3),
+        )
         respuesta = self.client.post(
-            self.url_registro(),
-            self.datos_validos(),
+            self.url_edicion(),
+            self.datos_validos(
+                nombre="Cambio antiguo", expectedRevision=revision_vieja,
+            ),
         )
+        self.assertEqual(respuesta.status_code, 409)
+        self.tratamiento.refresh_from_db()
+        self.assertEqual(self.tratamiento.nombre, "Cambio vigente")
 
-        self.assertEqual(
-            respuesta.status_code,
-            302,
+    def test_edicion_html_sin_revision_no_guarda(self):
+        self.client.force_login(self.fisio_usuario)
+        respuesta = self.client.post(
+            self.url_edicion(), self.datos_validos(nombre="Sin version"),
         )
+        self.assertEqual(respuesta.status_code, 409)
+        self.tratamiento.refresh_from_db()
+        self.assertEqual(self.tratamiento.nombre, "Rehabilitación de rodilla")
 
-        self.assertTrue(
-            Tratamiento.objects.filter(
-                nombre="Terapia de fortalecimiento"
-            ).exists()
-        )
+    def test_fisioterapeuta_desactivado_no_ve_detalle_html(self):
+        self.fisioterapeuta.activo = False
+        self.fisioterapeuta.save(update_fields=["activo"])
+        self.client.force_login(self.fisio_usuario)
+        self.assertEqual(self.client.get(self.url_detalle()).status_code, 403)
 
     # =====================================================
     # PRUEBA: USUARIO SIN INICIAR SESIÓN

@@ -73,6 +73,13 @@
         >
 
             {% csrf_token %}
+            <input type="hidden" name="expectedRevision" value="{{ revision }}">
+
+            {% if error_concurrencia %}
+                <div role="alert" class="m-5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+                    {{ error_concurrencia }}
+                </div>
+            {% endif %}
 
             <div class="space-y-5 p-6">
 

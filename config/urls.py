@@ -22,6 +22,10 @@ urlpatterns = [
     # API JSON Juan: recetas e indicaciones.
     path("api/v1/recetas/", include("recetas.api_urls")),
 
+    # API JSON Kevin: tratamientos y progreso.
+    path("api/v1/", include("tratamientos.api_urls")),
+    path("api/v1/", include("progreso.api_urls")),
+
     # =====================================================
     # PÁGINA PRINCIPAL
     # =====================================================

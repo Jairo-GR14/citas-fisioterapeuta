@@ -1,0 +1,62 @@
+name: fisio-citas-deploy-local
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fisio_citas_deploy_local
+      POSTGRES_USER: fisio_deploy_local
+      POSTGRES_PASSWORD: ${DEPLOY_DB_PASSWORD:?Define DEPLOY_DB_PASSWORD en el archivo local}
+    volumes:
+      - deploy_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings_deploy
+      DJANGO_DEBUG: "0"
+      DJANGO_SECRET_KEY: ${DEPLOY_DJANGO_KEY:?Define DEPLOY_DJANGO_KEY en el archivo local}
+      FISIO_DB_ENGINE: postgres
+      FISIO_DB_NAME: fisio_citas_deploy_local
+      FISIO_DB_USER: fisio_deploy_local
+      FISIO_DB_PASSWORD: ${DEPLOY_DB_PASSWORD:?Define DEPLOY_DB_PASSWORD en el archivo local}
+      FISIO_DB_HOST: postgres
+      FISIO_DB_PORT: "5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - deploy_static:/app/staticfiles
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/auth/csrf/', timeout=4).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+    ports:
+      - "127.0.0.1:8088:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - deploy_static:/srv/django-static:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/v1/auth/csrf/"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+volumes:
+  deploy_db:
+  deploy_static:

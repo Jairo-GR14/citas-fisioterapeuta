@@ -18,3 +18,7 @@ evidencias/admin/
 
 # Evidencias generadas localmente por QA
 /evidencias/admin-v2/
+
+# QA recepcionista
+/evidencias/recepcionista/
+/ULTIMA_CORRIDA_RECEPCIONISTA.json

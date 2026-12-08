@@ -12,7 +12,11 @@
     "qa:admin:module": "node e2e/admin/run.mjs",
     "qa:admin:assemble": "node e2e/admin/assemble.mjs",
     "qa:admin:audit": "node e2e/admin/audit.mjs",
-    "qa:admin:infra": "node --test e2e/admin/infra-checks.qa.mjs"
+    "qa:admin:infra": "node --test e2e/admin/infra-checks.qa.mjs",
+    "qa:recepcionista": "node e2e/recepcionista/run.mjs",
+    "qa:recepcionista:module": "node e2e/recepcionista/run.mjs",
+    "qa:recepcionista:assemble": "node e2e/recepcionista/assemble.mjs",
+    "qa:recepcionista:audit": "node e2e/recepcionista/audit.mjs"
   },
   "dependencies": {
     "animate.css": "4.1.1",

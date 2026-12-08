@@ -1,6 +1,99 @@
+# Reporte de coordinacion - Fisio-Citas
+
+## Estado vigente al 8 de diciembre de 2026
+
+La aplicacion React se encuentra integrada
+con las APIs JSON de Django.
+
+### Validaciones
+
+| Suite | Resultado |
+| --- | --- |
+| Django PostgreSQL | 676/676 |
+| Frontend React | 190/190 |
+| Administrador | 80/80 |
+| Recepcionista | 89/89 |
+| Fisioterapeuta | 61/61 |
+| Paciente historico | 37/37 |
+| Integral | 1/1, diez etapas |
+| Contenedores Docker | 3/3 saludables |
+
+### Hitos publicados
+
+- 48dd355: correcciones y cierre QA administrador.
+- 01b2159: cierre QA recepcionista.
+- b89e044: correccion de portabilidad de pruebas.
+- 041d3e4: cierre QA fisioterapeuta.
+- 5180e69: cierre QA integral.
+- 74af611: validacion global PostgreSQL.
+
+### Arquitectura vigente
+
+React consume la API versionada de Django.
+La autenticacion utiliza sesiones y CSRF.
+
+Las transiciones clinicas se gestionan mediante
+las APIs de consultas y valoraciones.
+
+PostgreSQL es el motor validado del backend.
+
+Docker Compose coordina Nginx, Django con
+Gunicorn y PostgreSQL en un entorno local
+independiente.
+
+### Pendientes de cierre
+
+- Integrar automatizacion definitiva del paciente.
+- Revisar entrega adicional de Kevin.
+- Confirmar validacion manual del despliegue.
+- Consolidar la entrega academica.
+- Verificar paridad de los reportes detallados.
+- Despliegue publico solo si es requerido.
+
+### Limitaciones
+
+Los resultados QA proceden de diferentes
+campanas y commits.
+
+El despliegue local no certifica seguridad
+para exposicion publica.
+
+El historial siguiente describe etapas anteriores.
+Sus restricciones no representan necesariamente
+el estado vigente del sistema.
+
+---
+
+## Historial de desarrollo
+
+
 # Entrega incremental — Fisio-Citas
 
-## Estado vigente: módulos maestros mock
+## Integración React con las APIs de Salazar
+
+Rama de trabajo: `main`. Antes de editar se comprobó que `ddf7ba7` era el
+`HEAD` de la rama (`git merge-base --is-ancestor ddf7ba7 main`: salida 0) y que
+existía el [contrato clínico v1](../contratos/backend/CONTRATO_API_V1_MODULOS_CLINICOS.md).
+La identidad se rige por el [contrato de Juan](../contratos/CONTRATO_API_JUAN_AUTH_USUARIOS.md).
+
+| Responsable | Territorio y contrato de entrega |
+| --- | --- |
+| Arquitectura (02) | Dominio, aplicación y DI. Las páginas consumen los servicios de su modo; Django decide la autorización y la disponibilidad definitivas. |
+| Integración API (09) | Traspaso de `frontend/src/infrastructure/api/` para adaptar los DTO y reutilizar la instancia de sesión y el transporte CSRF de Juan. |
+| UI (03) | `features/appointments/`: cita, reserva, reprogramación y agenda diaria a partir de eventos del calendario. |
+| CRUD (06) | `features/masters/`: pacientes, profesionales y jornadas. |
+| Navegación (07) | `features/navigation/`: enlaces y rutas por capacidad; el modo API solo abre páginas con datos conectados. |
+| Autenticación (04) y QA (08) | Recorrido en navegador y pruebas automatizadas del frontend; datos ficticios en bases aisladas para comprobar escrituras. |
+
+### Diferencias relevantes entre el contrato y Django
+
+- **Motivo de consulta.** La reserva exige el ID de un `MotivoConsulta`; `citas/opciones/` no devuelve ese catálogo. Un ID válido debe provenir de la clínica.
+- **Jornadas.** Aunque el contrato incluye a Recepción, las tres vistas de escritura exigen administrador. La colección devuelve solo horarios activos.
+- **Atención.** La vista de estado descarta al fisioterapeuta antes de evaluar `EN_PROCESO` y `FINALIZADA`. Las transiciones no quedan operativas en React hasta que el responsable del backend resuelva esta diferencia.
+- **Visibilidad de profesionales.** Django incluye contacto en respuestas para Recepción y solo permite al fisioterapeuta consultar su propio detalle, pese a listar otros activos. Ocultar campos o acciones en React no cambia los datos ni los permisos que concede el servidor.
+- **Reprogramación.** La disponibilidad considera a la cita actual como ocupación: la API no admite un parámetro para excluirla del cálculo.
+
+## Historial: módulos maestros mock
 
 Alcance autorizado tras verificar las tablas y publicar
 `docs/coordinacion/contrato-modulos-maestros.md`. Se incorporan Pacientes,

@@ -1,45 +1,148 @@
-# JGR APP — Fisio-Citas (paquete ejecutable con 9 agentes OpenCode)
+﻿# JGR APP - Fisio-Citas
 
-Proyecto basado en el código Django del sistema anterior de citas para fisioterapia, sus 81 plantillas HTML y el caso de estudio presentado. La configuración de 9 agentes se conserva para trabajar con OpenCode en una futura evolución React.
+Sistema web para la gestion de citas y servicios de fisioterapia.
 
-## Ejecutar en Windows
+## Tecnologias
 
-1. Extrae el ZIP en una ruta propia, por ejemplo `Documentos\jgr-app`. **No lo mezcles con otra carpeta jgr-app que contenga trabajos importantes**.
-2. Necesitas **Python 3** disponible con el comando `py -3` o `python`, y conexión a Internet la primera vez para instalar Django y psycopg.
-3. Haz **doble clic en `01_EJECUTAR_FISIO_CITAS.cmd`**. El script crea `.venv`, instala dependencias, configura `.env`, inicializa la BD, aplica migraciones, crea un administrador de demostración y abre el navegador.
-4. Accede a **http://127.0.0.1:8000/usuarios/login/**. Usuario: `admin`. La contraseña aleatoria se guarda en **`.local\credenciales_admin.txt`** (no publicarla).
-5. Mantén la ventana del servidor abierta; Ctrl+C la detiene.
+- Frontend: React 19 y Vite 8.
+- Backend: Python y Django 6.1.2.
+- Base de datos: PostgreSQL 16.
+- API JSON versionada: /api/v1/.
+- Autenticacion: sesiones Django y proteccion CSRF.
+- Despliegue local: Docker Compose, Nginx y Gunicorn.
+- Pruebas de navegador: Playwright.
 
-**Base de datos:** si Docker Desktop YA está funcionando antes del primer inicio, crea una base PostgreSQL exclusiva en `127.0.0.1:55434`, con contenedor `jgr-fisio-postgres`, sin tocar otras bases. Si Docker no está iniciado, el primer inicio fija SQLite local para que se pueda ejecutar; la decisión queda registrada en `.env` y **no cambia sola**. PostgreSQL es el objetivo del documento presentado; SQLite es la opción local de emergencia. Para migrar de SQLite a PostgreSQL hay que planear la migración y respaldo (no basta con cambiar la variable).
+## Integrantes
 
-## Tus agentes OpenCode
+| Integrante | Responsabilidad principal |
+| --- | --- |
+| Jairo | Frontend React, integracion y coordinacion |
+| Juan | Servicios, precios, recetas e indicaciones |
+| Salazar | Consultas y valoraciones |
+| Kevin | Tratamientos y progreso |
 
-- Ejecuta `02_ABRIR_OPENCODE.cmd`; se carga `01-orquestador` y quedan los otros ocho disponibles como subagentes.
-- Instrucciones completas: `agents/frontend/01-orquestador.md` a `09-integrador-api.md`.
-- Perfiles que OpenCode reconoce: `.opencode/agents/`.
-- `AGENTS.md`: reglas de coordinación y protección de archivos.
-- `docs/brief.md`: requisitos de Fisio-Citas.
-- `docs/referencias/Actividad_03_Presentada.pdf`: documento presentado.
-- `docs/referencias/templates_originales/`: 81 templates comparables.
+## Roles
 
-**Prompt recomendado para el 01-orquestador:**
-> Lee `AGENTS.md`, `docs/brief.md`, `docs/formularios-por-definir.md`, `docs/referencias/Actividad_03_Presentada.pdf` y los templates de referencia. Primero compara la app Django operativa con el documento, presenta la matriz de trazabilidad, contratos y plan para la migración React/Vite. No modifiques el código ni las bases de datos sin autorización. Mantén los nueve agentes y los cuatro roles.
+- Administrador.
+- Recepcionista.
+- Fisioterapeuta.
+- Paciente.
+
+## Funcionalidades
+
+- Autenticacion y gestion de usuarios.
+- Pacientes y expedientes.
+- Fisioterapeutas y horarios.
+- Servicios y precios.
+- Reserva, agenda y gestion de citas.
+- Consultas y valoraciones.
+- Tratamientos y seguimiento clinico.
+- Recetas e indicaciones.
+- Notificaciones y calificaciones.
+- Paneles por rol y reportes administrativos.
+
+Los permisos y las reglas de negocio son
+validados por Django.
+
+## Despliegue local recomendado
+
+Consultar primero docs/despliegue/LOCAL.md.
+
+Requisitos:
+
+- Docker Desktop.
+- Docker Compose.
+- Git.
+- Archivo de variables de entorno independiente.
+
+En PowerShell, desde la raiz del proyecto:
+
+    $envFile = Join-Path $env:LOCALAPPDATA "FisioCitas-deploy-local.env"
+
+    docker compose --env-file $envFile -f compose.deploy.yml up -d --build --wait
+
+Acceso:
+
+http://127.0.0.1:8088/login
+
+Crear un administrador inicial:
+
+    docker compose --env-file $envFile -f compose.deploy.yml exec backend python manage.py createsuperuser
+
+Detener los servicios sin eliminar datos:
+
+    docker compose --env-file $envFile -f compose.deploy.yml stop
+
+## Desarrollo
+
+Backend:
+
+    python -m pip install -r requirements.txt
+    python manage.py migrate
+    python manage.py runserver
+
+Frontend, desde otra terminal:
+
+    cd frontend
+    npm ci
+    npm run dev
+
+Consultar la configuracion de .env.example.
+
+Los iniciadores originales de Windows y los
+templates Django se conservan como alternativa
+de desarrollo e historial del proyecto.
 
 ## Pruebas
 
-Ejecuta `03_EJECUTAR_PRUEBAS.cmd`. Usa la base SQLite **de prueba independiente**, sin tocar la base en uso del servidor. Las pruebas del proyecto pueden tardar más y no necesariamente cubren el stack futuro React.
+Backend:
 
-## Arquitectura de este paquete
+    python manage.py test
 
-El sistema que arranca es **Django con plantillas HTML**. Es fiel al código original y contiene módulos de usuarios, administración, pacientes, fisioterapeutas, citas, consultas, tratamientos, progreso, recetas, precios, notificaciones, calificaciones y reportes.
+Frontend:
 
-**No hay frontend React generado ni API REST migrada.** La futura migración deberá decidir y aprobar contratos API, adaptar los templates a componentes React y preparar QA específico antes de anunciarla como terminada. Se excluyeron los datos privados, entornos y claves originales; las credenciales locales son nuevas.
+    npm --prefix frontend test
+    npm --prefix frontend run build
 
-## Problemas frecuentes
+Consultar los manuales de cada suite E2E
+en docs/qa/ antes de ejecutarla.
 
-- `'py' o 'python' no se reconoce`: instala Python 3, marcando “Add Python to PATH”.
-- Error `pip`: necesitas Internet en primera ejecución.
-- Error Docker: inicia Docker Desktop si tu `.env` seleccionó PostgreSQL.
-- Puerto 8000 ocupado: cierra el servidor anterior o cambia el puerto en `scripts/iniciar.py` (y URL del navegador).
-- Se ve sin estilos: los HTML originales usan Tailwind CDN; necesitas acceso a Internet para cargar estilos externos.
-- Contraseña del admin: leer `.local\credenciales_admin.txt`; no copies ese archivo a Git.
+## Resultados verificados
+
+| Suite | Aprobadas |
+| --- | --- |
+| Django sobre PostgreSQL | 676/676 |
+| React | 190/190 |
+| QA administrador | 80/80 |
+| QA recepcionista | 89/89 |
+| QA fisioterapeuta | 61/61 |
+| QA paciente historico | 37/37 |
+| QA integral | 1/1, diez etapas |
+
+Los resultados corresponden a distintas
+campanas y versiones del proyecto.
+
+La automatizacion definitiva del paciente
+permanece pendiente de integracion.
+
+## Documentacion
+
+- docs/brief.md
+- docs/contratos/
+- docs/coordinacion/reporte-final.md
+- docs/qa/
+- docs/despliegue/LOCAL.md
+- AGENTS.md
+- agents/frontend/
+
+## Seguridad y limitaciones
+
+No publicar archivos .env, credenciales,
+bases de datos reales ni evidencias sensibles.
+
+El despliegue actual esta limitado a localhost.
+La exposicion publica requiere HTTPS, cookies
+seguras, correo real y una revision de seguridad.
+
+El alcance validado no implica cobertura
+exhaustiva de todos los escenarios posibles.

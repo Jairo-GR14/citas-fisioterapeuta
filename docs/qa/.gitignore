@@ -1,0 +1,20 @@
+# Punteros locales y evidencia de fase1 conservada, no certificada por el exportador v2.
+ULTIMA_CORRIDA_ADMIN.json
+ULTIMA_EJECUCION_ADMIN.txt
+evidencias/admin/
+**/__pycache__/
+**/*.pyc
+**/*.sqlite*
+**/*.db
+**/private/
+**/storageState*
+**/cookies.json
+**/secrets.json*
+**/*.tmp
+**/*.new
+# Únicamente logs saneados de la publicación v2, nunca logs raw de servidores.
+!evidencias/admin-v2/**/execution.log
+!evidencias/admin-v2/**/execution-errors.log
+
+# Evidencias generadas localmente por QA
+/evidencias/admin-v2/

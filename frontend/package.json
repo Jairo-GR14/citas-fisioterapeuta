@@ -6,7 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test",
+    "qa:admin": "node e2e/admin/run.mjs",
+    "qa:admin:module": "node e2e/admin/run.mjs",
+    "qa:admin:assemble": "node e2e/admin/assemble.mjs",
+    "qa:admin:audit": "node e2e/admin/audit.mjs",
+    "qa:admin:infra": "node --test e2e/admin/infra-checks.qa.mjs"
   },
   "dependencies": {
     "animate.css": "4.1.1",
@@ -15,6 +21,7 @@
     "react-router-dom": "7.18.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "4.3.5",
     "tailwindcss": "4.3.5",
     "vite": "8.4.1"

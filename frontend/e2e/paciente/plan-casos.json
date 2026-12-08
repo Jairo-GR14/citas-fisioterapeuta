@@ -1,0 +1,278 @@
+[
+  {
+    "id": "AUT-01",
+    "modulo": "Autenticación",
+    "caso": "Login incorrecto",
+    "esperado": "React rechaza y Django no concede sesión."
+  },
+  {
+    "id": "AUT-02",
+    "modulo": "Autenticación",
+    "caso": "Login correcto",
+    "esperado": "`POST auth/login` exitoso, rol PACIENTE y destino `/panel/paciente`."
+  },
+  {
+    "id": "AUT-03",
+    "modulo": "Autenticación",
+    "caso": "Persistencia al recargar",
+    "esperado": "Se mantiene la sesión Django sin volver al login."
+  },
+  {
+    "id": "AUT-04",
+    "modulo": "Dashboard",
+    "caso": "Métricas reales",
+    "esperado": "Panel real y datos de A sin mock."
+  },
+  {
+    "id": "AUT-05",
+    "modulo": "Autenticación",
+    "caso": "Cierre y reingreso",
+    "esperado": "Sesión terminada en Django y React; luego se recupera una sesión A válida."
+  },
+  {
+    "id": "PER-01",
+    "modulo": "Expediente",
+    "caso": "Consultar mi expediente",
+    "esperado": "Se abre `/pacientes/1` y carga la ficha de A."
+  },
+  {
+    "id": "PER-02",
+    "modulo": "Expediente",
+    "caso": "Contrastar datos propios",
+    "esperado": "Datos generales propios y perfil activo."
+  },
+  {
+    "id": "PER-03",
+    "modulo": "Expediente",
+    "caso": "Denegación de acceso al expediente B",
+    "esperado": "Denegación sin datos B."
+  },
+  {
+    "id": "CIT-01",
+    "modulo": "Citas",
+    "caso": "Disponibilidad real",
+    "esperado": "Django ofrece turnos válidos según el servicio; React muestra el mismo conjunto."
+  },
+  {
+    "id": "CIT-02",
+    "modulo": "Citas / servicios",
+    "caso": "Consultar catálogo y precios",
+    "esperado": "Duraciones y precios correctos, en catálogo activo."
+  },
+  {
+    "id": "CIT-03",
+    "modulo": "Citas",
+    "caso": "Reservar como A",
+    "esperado": "Se crea una cita propia, con ID y estado correctos; se abre su detalle."
+  },
+  {
+    "id": "CIT-04",
+    "modulo": "Citas",
+    "caso": "Ver la reserva en Mis citas",
+    "esperado": "Se ve la nueva cita y no las ajenas."
+  },
+  {
+    "id": "CIT-05",
+    "modulo": "Citas",
+    "caso": "Persistencia tras recarga",
+    "esperado": "Se conserva misma identidad de cita, fecha, hora, propiedad y estado."
+  },
+  {
+    "id": "CIT-06",
+    "modulo": "Citas",
+    "caso": "Impedir consultar cita ajena",
+    "esperado": "Acceso denegado sin devolver datos B."
+  },
+  {
+    "id": "CIT-07",
+    "modulo": "Citas",
+    "caso": "Impedir reprogramar o cancelar citas B",
+    "esperado": "Las escrituras se rechazan sin datos de B y ambas filas permanecen iguales."
+  },
+  {
+    "id": "CIT-08",
+    "modulo": "Citas",
+    "caso": "Cancelar cita propia permitida",
+    "esperado": "Éxito, estado cancelado persistente y motivo correcto."
+  },
+  {
+    "id": "CIT-09",
+    "modulo": "Citas",
+    "caso": "Impedir cancelar cita propia finalizada",
+    "esperado": "Rechazo por estado y conservación de la atención finalizada."
+  },
+  {
+    "id": "CLI-01",
+    "modulo": "Tratamientos",
+    "caso": "Consultar propios",
+    "esperado": "Solo tratamientos propios, con datos activos correctos."
+  },
+  {
+    "id": "CLI-02",
+    "modulo": "Historial y progreso",
+    "caso": "Consultar seguimiento propio",
+    "esperado": "React mantiene los registros de A acordes con la API."
+  },
+  {
+    "id": "CLI-03",
+    "modulo": "Recetas e indicaciones",
+    "caso": "Consultar propias",
+    "esperado": "Solo recetas propias y contenido legible."
+  },
+  {
+    "id": "CLI-04",
+    "modulo": "Aislamiento clínico",
+    "caso": "Denegar registros de B",
+    "esperado": "Denegación sin datos B."
+  },
+  {
+    "id": "CLI-05",
+    "modulo": "Permisos clínicos",
+    "caso": "Impedir edición por PACIENTE",
+    "esperado": "Ausencia de controles de edición, rechazo por rol y datos intactos por recurso."
+  },
+  {
+    "id": "CLI-06",
+    "modulo": "Privacidad clínica",
+    "caso": "Ocultar observaciones privadas",
+    "esperado": "No aparecen observaciones privadas en texto visible ni en los cuerpos; la consulta indica restricción clínica."
+  },
+  {
+    "id": "COM-01",
+    "modulo": "Notificaciones",
+    "caso": "Consultar propias",
+    "esperado": "Listado y contador solo de A."
+  },
+  {
+    "id": "COM-02",
+    "modulo": "Notificaciones",
+    "caso": "Marcar una como leída",
+    "esperado": "La acción desde React cambia una sola notificación propia y persiste."
+  },
+  {
+    "id": "COM-03",
+    "modulo": "Notificaciones",
+    "caso": "Marcar todas como leídas, solo propias",
+    "esperado": "React deja 0 pendientes en A, sin modificar B."
+  },
+  {
+    "id": "COM-04",
+    "modulo": "Notificaciones",
+    "caso": "Persistencia al recargar",
+    "esperado": "Las notificaciones continúan leídas y B no cambia."
+  },
+  {
+    "id": "COM-05",
+    "modulo": "Calificaciones",
+    "caso": "Registrar una calificación propia elegible",
+    "esperado": "A1 finalizada elegible se califica una sola vez desde React."
+  },
+  {
+    "id": "COM-06",
+    "modulo": "Calificaciones",
+    "caso": "Rechazar doble calificación",
+    "esperado": "Se rechaza un segundo registro sin crear ni sobreescribir calificación."
+  },
+  {
+    "id": "COM-07",
+    "modulo": "Calificaciones / privacidad",
+    "caso": "Rechazar calificación de B3",
+    "esperado": "Rechazo desde A sin datos de B ni modificación."
+  },
+  {
+    "id": "COM-08",
+    "modulo": "Calificaciones",
+    "caso": "Rechazar cita propia no finalizada",
+    "esperado": "Rechazo por no finalizar y datos intactos."
+  },
+  {
+    "id": "SEG-01",
+    "modulo": "Seguridad / roles",
+    "caso": "Rutas React de administrador",
+    "esperado": "Impedir acceso sin mostrar contenido de esos módulos."
+  },
+  {
+    "id": "SEG-02",
+    "modulo": "Seguridad / roles",
+    "caso": "Rutas React de recepción",
+    "esperado": "Denegación sin funciones de recepción."
+  },
+  {
+    "id": "SEG-03",
+    "modulo": "Seguridad / roles",
+    "caso": "Rutas React de fisioterapeuta",
+    "esperado": "Denegación sin agenda o clínica del profesional."
+  },
+  {
+    "id": "SEG-04",
+    "modulo": "Seguridad / sesión",
+    "caso": "Acceso anónimo tras cierre",
+    "esperado": "React vuelve a login sin mostrar datos clínicos ni caché visible; Django rechaza sin datos."
+  },
+  {
+    "id": "SEG-05",
+    "modulo": "Seguridad / aislamiento",
+    "caso": "No filtrar B en listados, detalles, cuerpos y errores",
+    "esperado": "A sólo recibe sus objetos; una consulta a B o búsqueda no revela datos de B."
+  },
+  {
+    "id": "SEG-06",
+    "modulo": "Seguridad / CSRF",
+    "caso": "Rechazar escritura sin token",
+    "esperado": "Rechazo atribuible a CSRF, no a permiso o estado; ningún cambio."
+  },
+  {
+    "id": "RESP-móvil-dashboard",
+    "modulo": "Responsive",
+    "caso": "Panel 375x812",
+    "esperado": "Vista carga, contenido esperado visible y sin desbordamiento horizontal global superior a 2 px."
+  },
+  {
+    "id": "RESP-móvil-appointments",
+    "modulo": "Responsive",
+    "caso": "Citas 375x812",
+    "esperado": "Vista carga, contenido esperado visible y sin desbordamiento horizontal global superior a 2 px."
+  },
+  {
+    "id": "RESP-móvil-clinical",
+    "modulo": "Responsive",
+    "caso": "Progreso 375x812",
+    "esperado": "Vista carga, contenido esperado visible y sin desbordamiento horizontal global superior a 2 px."
+  },
+  {
+    "id": "RESP-tablet-dashboard",
+    "modulo": "Responsive",
+    "caso": "Panel 768x1024",
+    "esperado": "Vista carga, contenido esperado visible y sin desbordamiento horizontal global superior a 2 px."
+  },
+  {
+    "id": "RESP-tablet-appointments",
+    "modulo": "Responsive",
+    "caso": "Citas 768x1024",
+    "esperado": "Vista carga, contenido esperado visible y sin desbordamiento horizontal global superior a 2 px."
+  },
+  {
+    "id": "RESP-tablet-clinical",
+    "modulo": "Responsive",
+    "caso": "Progreso 768x1024",
+    "esperado": "Vista carga, contenido esperado visible y sin desbordamiento horizontal global superior a 2 px."
+  },
+  {
+    "id": "RESP-escritorio-dashboard",
+    "modulo": "Responsive",
+    "caso": "Panel 1280x800",
+    "esperado": "Vista carga, contenido esperado visible y sin desbordamiento horizontal global superior a 2 px."
+  },
+  {
+    "id": "RESP-escritorio-appointments",
+    "modulo": "Responsive",
+    "caso": "Citas 1280x800",
+    "esperado": "Vista carga, contenido esperado visible y sin desbordamiento horizontal global superior a 2 px."
+  },
+  {
+    "id": "RESP-escritorio-clinical",
+    "modulo": "Responsive",
+    "caso": "Progreso 1280x800",
+    "esperado": "Vista carga, contenido esperado visible y sin desbordamiento horizontal global superior a 2 px."
+  }
+]

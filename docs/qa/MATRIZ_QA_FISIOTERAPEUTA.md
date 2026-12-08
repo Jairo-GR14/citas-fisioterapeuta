@@ -1,6 +1,6 @@
-# Matriz QA fisioterapeuta — corrida 2026-12-08T19-16-48-762Z-9ca2e09f
+# Matriz QA fisioterapeuta — corrida 2026-12-08T23-23-29-359Z-1bfe2dec
 
-Referencia b89e0445efa0f631cfa716121575092992039451. [HTML](evidencias/fisioterapeuta-v2/2026-12-08T19-16-48-762Z-9ca2e09f/index.html), [JSON](evidencias/fisioterapeuta-v2/2026-12-08T19-16-48-762Z-9ca2e09f/resumen.json).
+Referencia de4686246b56e13ed58cbd1d0652ca1b81936550. [HTML](evidencias/fisioterapeuta-v2/2026-12-08T23-23-29-359Z-1bfe2dec/index.html), [JSON](evidencias/fisioterapeuta-v2/2026-12-08T23-23-29-359Z-1bfe2dec/resumen.json).
 Dictamen automático: **APROBADO**. Auditoría: passed.
 Planificados 61; ejecutados 61; PASS 61; FAIL 0;
 omitidos 0; bloqueados 0; interrumpidos 0; no ejecutados 0.

@@ -1,6 +1,6 @@
-# Matriz QA recepcionista — corrida 2026-12-08T09-01-12-239Z-217b1aa7
+# Matriz QA recepcionista — corrida 2026-12-08T23-13-31-298Z-bfbed935
 
-Referencia 48dd35562727789687689ee92b794d0aeb7da528. [HTML](evidencias/recepcionista/2026-12-08T09-01-12-239Z-217b1aa7/index.html), [JSON](evidencias/recepcionista/2026-12-08T09-01-12-239Z-217b1aa7/resumen.json).
+Referencia de4686246b56e13ed58cbd1d0652ca1b81936550. [HTML](evidencias/recepcionista/2026-12-08T23-13-31-298Z-bfbed935/index.html), [JSON](evidencias/recepcionista/2026-12-08T23-13-31-298Z-bfbed935/resumen.json).
 Dictamen automático: **APROBADO**. Auditoría: passed.
 Planificados 89; ejecutados 89; PASS 89; FAIL 0;
 omitidos 0; bloqueados 0; interrumpidos 0; no ejecutados 0.

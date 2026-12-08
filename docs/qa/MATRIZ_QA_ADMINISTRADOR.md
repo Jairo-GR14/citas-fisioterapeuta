@@ -1,6 +1,6 @@
-# Matriz QA administrador — corrida 2026-12-08T06-28-28-218Z-ae655626
+# Matriz QA administrador — corrida 2026-12-08T23-09-01-522Z-1f07d574
 
-Referencia c5a9c1382e0c75a3054287c8d67fd21ffd50c8dd. [HTML](evidencias/admin-v2/2026-12-08T06-28-28-218Z-ae655626/index.html), [JSON](evidencias/admin-v2/2026-12-08T06-28-28-218Z-ae655626/resumen.json).
+Referencia de4686246b56e13ed58cbd1d0652ca1b81936550. [HTML](evidencias/admin-v2/2026-12-08T23-09-01-522Z-1f07d574/index.html), [JSON](evidencias/admin-v2/2026-12-08T23-09-01-522Z-1f07d574/resumen.json).
 Dictamen automático: **APROBADO**. Auditoría: passed.
 Planificados80; ejecutados80; PASS80; FAIL0;
 omitidos0; bloqueados0; interrumpidos0; no ejecutados0.

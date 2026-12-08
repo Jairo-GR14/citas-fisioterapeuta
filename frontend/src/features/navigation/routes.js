@@ -62,9 +62,9 @@ export const CLINICAL_ROUTES = Object.freeze([
 export const COMPLETION_ROUTES = Object.freeze([
   { path: '/indicaciones/citas/:appointmentId', page: 'CaseIndicationsPage', api: true, roles: [ROLES.FISIOTERAPEUTA], title: 'Indicaciones y recetas' },
   { path: '/mis-indicaciones', page: 'MyIndicationsPage', api: true, roles: [ROLES.PACIENTE], title: 'Mis indicaciones' },
-  { path: '/mis-calificaciones', page: 'RatingsPage', roles: [ROLES.PACIENTE], title: 'Calificar atención' },
-  { path: '/notificaciones', page: 'NotificationsPage', roles: ALL, title: 'Notificaciones' },
-  { path: '/reportes', page: 'ReportsPage', roles: [ROLES.ADMINISTRADOR], title: 'Reportes básicos' },
+  { path: '/mis-calificaciones', page: 'RatingsPage', api: true, roles: [ROLES.PACIENTE], title: 'Calificar atención' },
+  { path: '/notificaciones', page: 'NotificationsPage', api: true, roles: ALL, title: 'Notificaciones' },
+  { path: '/reportes', page: 'ReportsPage', api: true, roles: [ROLES.ADMINISTRADOR], title: 'Reportes básicos' },
 ].map(Object.freeze));
 export function completionLinksForSession(session) {
   const role = session?.user?.role;

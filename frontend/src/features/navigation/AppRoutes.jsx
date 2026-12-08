@@ -14,7 +14,7 @@ import { ROLE_CATALOG } from '../../domain/roles.js';
 import { AppointmentListPage, AgendaPage, AppointmentDetailPage, AppointmentFormPage } from '../appointments/AppointmentPages.jsx';
 import { ApiClinicalList, ApiClinicalCase, ApiCaseRecipes, ApiMyRecipes, ApiMyProgress } from '../clinical/ApiClinicalPages.jsx';
 import { ClinicalListPage, ClinicalCasePage, MyProgressPage } from '../clinical/ClinicalPages.jsx';
-import { CaseIndicationsPage, MyIndicationsPage, RatingsPage, NotificationsPage, ReportsPage } from '../completion/CompletionPages.jsx';
+import { CaseIndicationsPage, MyIndicationsPage, RatingsPage, NotificationsPage, ReportsPage, ApiNotificationsPage } from '../completion/CompletionPages.jsx';
 import { Badge, Button, PageState, SharedComponentsPreview } from '../../shared/ui/index.js';
 import { homeForSession, featureLinksForSession, masterLinksForSession, appointmentLinksForSession, clinicalLinksForSession, completionLinksForSession, MASTER_ROUTES, APPOINTMENT_ROUTES, CLINICAL_ROUTES, COMPLETION_ROUTES, PANEL_ROUTES, PENDING_CAPABILITIES, routeAccess, routeTitle } from './routes.js';
 import './navigation.css';
@@ -151,7 +151,7 @@ function ApplicationLayout({ onLogout, loggingOut }) {
           </section>
           <div className="nav-logout">
             <Button variant="secondary" disabled={loggingOut} aria-busy={loggingOut} onClick={onLogout}>{loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}</Button>
-            <p>{API_MODE ? 'Tu sesión se gestiona con Django. Los módulos de gestión estarán disponibles tras integrar sus endpoints.' : 'Sesión y cambios solo en memoria. Cerrar sesión conserva los cambios ficticios; recargar restablece los datos y cierra la sesión.'}</p>
+            <p>{API_MODE ? 'Tu sesión se gestiona con Django. Los datos de los módulos habilitados se guardan en Django.' : 'Sesión y cambios solo en memoria. Cerrar sesión conserva los cambios ficticios; recargar restablece los datos y cierra la sesión.'}</p>
           </div>
         </aside>
         <div id="navigation-content" tabIndex={-1} className="nav-content">
@@ -204,7 +204,7 @@ export function AppRoutes() {
   return (
     <div className="nav-app">
       <a className="ui-skip-link" href={loading ? '#navigation-route-start' : hasLayout ? '#navigation-content' : '#public-content'}>Saltar al contenido principal</a>
-      {API_MODE ? <div className="nav-demo-banner"><strong>Sesión Django real · Entorno local</strong><span>La autenticación utiliza la API de Juan; usuarios y roles ya tienen API; pacientes, fisioterapeutas, horarios, citas y servicios ya tienen API; Consultas, valoraciones, recetas, tratamientos y progreso tienen conexión API; los dashboards consultan datos de Django.</span><span>No utilices expedientes de pacientes reales para probar.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
+      {API_MODE ? <div className="nav-demo-banner"><strong>Sesión Django real · Entorno local</strong><span>La autenticación utiliza la API de Juan; usuarios y roles ya tienen API; pacientes, fisioterapeutas, horarios, citas y servicios ya tienen API; Consultas, valoraciones, recetas, tratamientos y progreso tienen conexión API; los dashboards, notificaciones, calificaciones y reportes básicos consultan datos de Django.</span><span>No utilices expedientes de pacientes reales para probar.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
       {loggingOut && <p className="nav-operation" role="status">{API_MODE ? 'Cerrando sesión Django…' : 'Cerrando sesión de demostración…'}</p>}
       {logoutError && <div className="nav-operation" role="alert">{logoutError} <Button variant="secondary" onClick={() => setLogoutError('')}>Cerrar aviso</Button></div>}
       <div id="navigation-route-start" tabIndex={-1}>
@@ -231,8 +231,8 @@ export function AppRoutes() {
             return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE && !api ? <RealApiPendingPage title="Gestión pendiente de API" /> : <Page mode={mode} />}</PanelContent></RequireSession>} />;
           })}
           {COMPLETION_ROUTES.map(({ path, page, roles, api }) => {
-            const Page = API_MODE && api ? ({CaseIndicationsPage: ApiCaseRecipes, MyIndicationsPage: ApiMyRecipes})[page] : COMPLETION_PAGES[page];
-            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE && !api ? <RealApiPendingPage title="Módulo pendiente de API" /> : <Page />}</PanelContent></RequireSession>} />;
+            const Page = API_MODE && api ? ({CaseIndicationsPage: ApiCaseRecipes, MyIndicationsPage: ApiMyRecipes, RatingsPage, NotificationsPage: ApiNotificationsPage, ReportsPage})[page] : COMPLETION_PAGES[page];
+            return <Route key={path} path={path} element={<RequireSession roles={roles}><PanelContent>{API_MODE && !api ? <RealApiPendingPage title="Módulo pendiente de API" /> : <Page key={session?.user.id} />}</PanelContent></RequireSession>} />;
           })}
           <Route path="/componentes" element={<SharedComponentsPreview />} />
         </Route>

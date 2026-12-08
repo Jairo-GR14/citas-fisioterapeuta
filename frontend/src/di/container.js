@@ -7,6 +7,7 @@ import { createConsultationRepository } from '../infrastructure/api/consultation
 import { createRecipesRepository } from '../infrastructure/api/recipes-repository.js';
 import { createFollowupRepository } from '../infrastructure/api/followup-repository.js';
 import { DATA_MODE } from '../infrastructure/data-mode.js';
+import { createCompletionApiRepository } from '../infrastructure/api/completion-repository.js';
 import { createDashboardRepository } from '../infrastructure/api/dashboard-repository.js';
 
 // Un solo modo por instancia. La identidad Django jamás se mezcla con registros mock.
@@ -24,6 +25,7 @@ export function createServices(options = {}) {
     recipesApiRepository: createRecipesRepository(sessionRepository),
     followupApiRepository: createFollowupRepository(sessionRepository),
     dashboardRepository: createDashboardRepository(sessionRepository),
+    completionApiRepository: createCompletionApiRepository(sessionRepository),
   });
 }
 

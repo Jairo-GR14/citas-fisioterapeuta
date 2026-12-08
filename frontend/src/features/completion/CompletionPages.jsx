@@ -8,8 +8,9 @@ import './completion.css';
 const dateLabel = (date) => date ? new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)) : 'Sin fecha';
 const initial = { tipo: 'INDICACION', titulo: '', contenido: '', recomendaciones: '', proxima_revision: '' };
 function Header({ title, description }) {
+  const { session } = useAuth();
   return <header className="completion-heading"><p className="completion-kicker">FisioWeb · módulos complementarios</p><h1>{title}</h1>
-    <p>{description}</p><Alert tone="info">Datos ficticios en memoria. No se envían notificaciones ni recetas reales; al recargar se restablece la demostración.</Alert></header>;
+    <p>{description}</p><Alert tone="info">{session?.mode === 'api' ? 'Información persistida en Django.' : 'Datos ficticios en memoria. No se envían notificaciones ni recetas reales; al recargar se restablece la demostración.'}</Alert></header>;
 }
 function Failure({ error, retry }) {
   return <PageState kind={['NOT_FOUND', 'FORBIDDEN', 'UNAUTHENTICATED'].includes(error?.code) ? 'forbidden' : 'error'}
@@ -89,6 +90,7 @@ export function MyIndicationsPage() {
   </section>;
 }
 export function RatingsPage() {
+  const { session } = useAuth();
   const result = useResource('listMyRatings');
   const [stars, setStars] = useState({}); const [comments, setComments] = useState({}); const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null); const [message, setMessage] = useState('');
@@ -98,7 +100,7 @@ export function RatingsPage() {
     inFlight.current = true; setBusy(appointmentId); setError(null); setMessage('');
     try {
       await services.saveRating({ appointmentId, data: { puntuacion: Number(stars[appointmentId] || 5), comentario: comments[appointmentId] || '' } });
-      setMessage('Calificación de demostración registrada.'); result.retry();
+      setMessage(session?.mode === 'api' ? 'Calificación registrada.' : 'Calificación de demostración registrada.'); result.retry();
     } catch (err) { setError(err); }
     finally { inFlight.current = false; setBusy(null); }
   }
@@ -126,6 +128,33 @@ export function NotificationsPage() {
         <Link to={`/citas/${encodeURIComponent(notice.appointmentId)}`}>Ver cita</Link></li>)}</ul></Card>}
   </section>;
 }
+export function ApiNotificationsPage() {
+  const result = useResource('listMyNotifications');
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  async function mark(id) {
+    if (inFlight.current) return;
+    inFlight.current = true; setBusy(true); setError(null);
+    try {
+      if (id === null) await services.markAllNotificationsRead();
+      else await services.markNotificationRead({ id });
+      result.retry();
+    } catch (err) { setError(err); }
+    finally { inFlight.current = false; setBusy(false); }
+  }
+  return <section className="completion-page"><Header title="Notificaciones" description="Mensajes internos de tu cuenta. No implica envío de correo ni SMS." />
+    <ErrorNotice error={error} />
+    {result.loading ? <PageState kind="loading" /> : result.error ? <Failure error={result.error} retry={result.retry} /> :
+      <><Card><h2>Sin leer: {result.data.unreadCount}</h2><p>Hasta 100 notificaciones recientes. El contador incluye todas las tuyas.</p>
+        <Button variant="secondary" disabled={busy || !result.data.unreadCount} onClick={() => mark(null)}>Marcar todas como leídas</Button></Card>
+      {!result.data.items.length ? <PageState kind="empty" title="Sin notificaciones" /> :
+        <ul className="completion-records">{result.data.items.map(n => <li key={n.id}><div>
+          <Badge tone={n.leida ? 'success' : 'info'}>{n.leida ? 'Leída' : 'Sin leer'}</Badge><strong>{n.titulo}</strong>
+          <p>{n.mensaje}</p><small>{n.tipo} · {new Date(n.fecha_creacion).toLocaleString('es-MX')}</small></div>
+          {!n.leida && <Button variant="secondary" disabled={busy} onClick={() => mark(n.id)}>Marcar como leída</Button>}</li>)}</ul>}</>}
+  </section>;
+}
 export function ReportsPage() {
   const result = useResource('getBasicReport');
   const statusLabel = { PROGRAMADA: 'Programadas', CONFIRMADA: 'Confirmadas', EN_PROCESO: 'En proceso', FINALIZADA: 'Finalizadas', CANCELADA: 'Canceladas' };
@@ -139,8 +168,9 @@ export function ReportsPage() {
           .map(([k, v]) => <Card key={k}><h2>{k}</h2><p className="completion-number">{v}</p></Card>)}
       </div><Card><h2>Estados de las citas</h2><dl className="completion-states">{Object.entries(result.data.item.statusCounts)
         .map(([status, count]) => <div key={status}><dt>{statusLabel[status]}</dt><dd>{count}</dd></div>)}</dl></Card>
-      <Card><h2>Total estimado de servicios finalizados</h2>
-        <p className="completion-number">{new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(result.data.item.totalEstimatedCompletedCents / 100)}</p>
+      <Card><h2>{result.data.mode === 'api' ? 'Costo final registrado de citas finalizadas' : 'Total estimado de servicios finalizados'}</h2>
+        <p className="completion-number">{new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format((result.data.mode === 'api' ? result.data.item.totalFinalCompletedCents : result.data.item.totalEstimatedCompletedCents) / 100)}</p>
+        {result.data.mode === 'api' && <p>Citas finalizadas sin costo final registrado: {result.data.item.completedWithoutFinalCost}</p>}
         <Alert tone="info">No representa ingresos cobrados, facturados ni contabilidad oficial.</Alert></Card></>}
   </section>;
 }

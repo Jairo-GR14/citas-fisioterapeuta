@@ -12,7 +12,34 @@ export function createUseCases({ sessionRepository, dashboardRepository, ...mast
   // Generation changes on invocation, not completion: invalidate in-flight reads
   // even while the asynchronous logout/login operation is still pending.
   let generation = 0;
+  const completion = masterDependencies.completionApiRepository;
+  const completionCall = (name, roles) => async (args) => {
+    const requestedGeneration = generation;
+    const session = await sessionRepository.getSession();
+    if (requestedGeneration !== generation || !session || session.mode !== 'api') throw new AppError('UNAUTHENTICATED', 'Inicia sesión nuevamente.');
+    if (!roles.includes(session.user.role)) throw new AppError('FORBIDDEN', 'Acceso no autorizado.');
+    const assertCurrent = async () => {
+      const current = await sessionRepository.getSession();
+      if (requestedGeneration !== generation || !current || current.mode !== 'api' || current.user.id !== session.user.id || current.user.role !== session.user.role || current.user.patientId !== session.user.patientId || current.user.physiotherapistId !== session.user.physiotherapistId) {
+        throw new AppError('UNAUTHENTICATED', 'La sesión cambió. Vuelve a consultar.');
+      }
+    };
+    let result;
+    try { result = await completion[name](session.user, args); }
+    catch (error) { await assertCurrent(); throw error; }
+    await assertCurrent();
+    return result;
+  };
+  const allRoles = ['ADMINISTRADOR', 'RECEPCIONISTA', 'FISIOTERAPEUTA', 'PACIENTE'];
   return Object.freeze({
+    ...(completion ? {
+      listMyNotifications: completionCall('listMyNotifications', allRoles),
+      markNotificationRead: completionCall('markNotificationRead', allRoles),
+      markAllNotificationsRead: completionCall('markAllNotificationsRead', allRoles),
+      listMyRatings: completionCall('listMyRatings', ['PACIENTE']),
+      saveRating: completionCall('saveRating', ['PACIENTE']),
+      getBasicReport: completionCall('getBasicReport', ['ADMINISTRADOR']),
+    } : {}),
     // M?todos de la API real de Salazar.
     // Django conserva la autorizaci?n y validaci?n de cada endpoint.
     ...(masterDependencies.salazarRepository

@@ -46,6 +46,9 @@
         >
 
             {% csrf_token %}
+            {% for message in messages %}
+                <p role="alert" class="m-6 rounded-xl bg-amber-50 p-4 text-sm text-slate-800">{{ message }}</p>
+            {% endfor %}
 
             <div class="space-y-5 p-6">
 
@@ -129,6 +132,25 @@
 
                 </div>
 
+                {% if datos_paciente is not None %}
+                <h2 class="text-lg font-semibold text-blue-900">Datos del paciente y contacto de emergencia</h2>
+                <div>
+                    <label for="fecha_nacimiento" class="mb-2 block text-sm font-medium text-slate-700">Fecha de nacimiento</label>
+                    <input id="fecha_nacimiento" name="fecha_nacimiento" type="date" value="{{ datos_paciente.fecha_nacimiento }}" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                </div>
+                <div>
+                    <label for="direccion" class="mb-2 block text-sm font-medium text-slate-700">Dirección</label>
+                    <input id="direccion" name="direccion" type="text" value="{{ datos_paciente.direccion }}" maxlength="255" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                </div>
+                <div>
+                    <label for="contacto_emergencia" class="mb-2 block text-sm font-medium text-slate-700">Nombre del contacto de emergencia</label>
+                    <input id="contacto_emergencia" name="contacto_emergencia" type="text" value="{{ datos_paciente.contacto_emergencia }}" maxlength="150" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                </div>
+                <div>
+                    <label for="telefono_emergencia" class="mb-2 block text-sm font-medium text-slate-700">Teléfono del contacto de emergencia</label>
+                    <input id="telefono_emergencia" name="telefono_emergencia" type="tel" value="{{ datos_paciente.telefono_emergencia }}" maxlength="20" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                </div>
+                {% endif %}
             </div>
 
 

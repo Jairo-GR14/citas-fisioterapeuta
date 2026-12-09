@@ -6,7 +6,6 @@ import { useAuth } from '../auth/AuthProvider.jsx';
 import {
   appointmentStates, dashboardVariants, formatCurrency, formatLocalDate, formatMetric,
 } from './presentation.js';
-import { featureLinksForSession } from '../navigation/routes.js';
 import './dashboard.css';
 
 function AppointmentStatus({ status }) {
@@ -86,8 +85,6 @@ function Appointments({ snapshot, variant, onReset }) {
 function RoleDashboard({ session }) {
   const variant = dashboardVariants[session.user.role];
   const real = session.mode === 'api';
-  const realLinks = real ? featureLinksForSession(session, 'api') : [];
-  if (real && session.user.role === 'ADMINISTRADOR') realLinks.unshift({ to: '/usuarios', label: 'Usuarios y roles' });
   const selectorId = useId();
   const [scenario, setScenario] = useState('default');
   const [attempt, setAttempt] = useState(0);
@@ -129,7 +126,7 @@ function RoleDashboard({ session }) {
           <p className="dashboard-greeting">Hola, {session.user.displayName}.</p>
           <p>{variant.description}</p>
         </div>
-        <Badge tone="info">{real ? 'Datos reales · Django' : 'Demostración · MOCK'}</Badge>
+        {!real && <Badge tone="info">Demostración · MOCK</Badge>}
       </header>
       {!real && <Alert title="Información ficticia">
         Simulación local, sin conexión a Django, API ni base de datos. El control de roles es una demostración de interfaz, no seguridad real.
@@ -167,16 +164,16 @@ function RoleDashboard({ session }) {
           </div>
         )}
       </div>
-      <section aria-labelledby="dashboard-modules-title">
+      {!real && <section aria-labelledby="dashboard-modules-title">
         <div className="dashboard-section-heading">
-          <p className="dashboard-eyebrow">{real ? 'Accesos de tu rol' : 'Fuera de esta entrega'}</p>
+          <p className="dashboard-eyebrow">Fuera de esta entrega</p>
           <h2 id="dashboard-modules-title">{variant.modulesTitle}</h2>
-          <p>{real ? 'Accede a los módulos conectados.' : 'Estos módulos todavía no están implementados.'}</p>
+          <p>Estos módulos todavía no están implementados.</p>
         </div>
         <ul className="dashboard-modules">
-          {real ? realLinks.map(link => <li key={link.to}><Link to={link.to}>{link.label}</Link></li>) : variant.modules.map((module) => <li key={module}><span>{module}</span><Badge>Pendiente</Badge></li>)}
+          {variant.modules.map((module) => <li key={module}><span>{module}</span><Badge>Pendiente</Badge></li>)}
         </ul>
-      </section>
+      </section>}
     </div>
   );
 }

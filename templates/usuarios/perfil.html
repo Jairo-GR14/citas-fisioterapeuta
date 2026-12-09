@@ -190,6 +190,25 @@
                     </div>
 
 
+                {% if datos_paciente is not None %}
+                    <div class="rounded-xl bg-slate-50 p-4">
+                        <p class="text-sm text-slate-500">Fecha de nacimiento</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ datos_paciente.fecha_nacimiento|default:"No registrado" }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-4">
+                        <p class="text-sm text-slate-500">Dirección</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ datos_paciente.direccion|default:"No registrado" }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-4">
+                        <p class="text-sm text-slate-500">Nombre del contacto de emergencia</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ datos_paciente.contacto_emergencia|default:"No registrado" }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-4">
+                        <p class="text-sm text-slate-500">Teléfono del contacto de emergencia</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ datos_paciente.telefono_emergencia|default:"No registrado" }}</p>
+                    </div>
+                {% endif %}
+
                     <!-- Rol -->
                     <div class="rounded-xl bg-slate-50 p-4">
 

@@ -1,6 +1,7 @@
 """Cuentas propias en JSON. No modifica las rutas administrativas existentes."""
 import re
 
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.utils import timezone
@@ -10,6 +11,8 @@ from django.views.decorators.cache import never_cache
 from pacientes.models import Paciente
 from .api_views import (User, PerfilUsuario, body_json, dto, error, identidad,
                         metodo, validar_campos)
+
+from .patient_profile import PATIENT_FIELDS, own_patient, patient_data, validate_patient_data, save_patient_data
 
 FIELDS = {'first_name', 'last_name', 'email', 'telefono'}
 INVALID_TEXT = re.compile(r'[\x00-\x1f\x7f\ud800-\udfff]')
@@ -53,6 +56,12 @@ def register_patient(request):
     return JsonResponse({'ok': True}, status=201)
 
 
+def own_dto(user):
+    result = dto(user)
+    result['patientDetails'] = patient_data(own_patient(user, getattr(user, 'perfil', None)))
+    return result
+
+
 @never_cache
 def own_profile(request):
     denied = metodo(request, ('GET', 'PATCH'))
@@ -64,19 +73,26 @@ def own_profile(request):
     if request.GET:
         return error('VALIDATION_ERROR', 'No se permiten filtros.', 400)
     if request.method == 'GET':
-        return JsonResponse({'user': dto(user)})
-    data, denied = body_json(request, FIELDS | {'current_password'})
+        return JsonResponse({'user': own_dto(user)})
+    data, denied = body_json(request, FIELDS | PATIENT_FIELDS | {'current_password'})
     if denied is not None:
         return denied
     if invalid_text(data):
         return error('VALIDATION_ERROR', 'Texto no válido.', 400)
-    if not FIELDS.intersection(data):
+    if not (FIELDS | PATIENT_FIELDS).intersection(data):
         return error('VALIDATION_ERROR', 'No hay campos para editar.', 400)
     with transaction.atomic():
         user = User.objects.select_for_update().get(pk=user.pk)
         profile = PerfilUsuario.objects.select_for_update().filter(usuario=user).first()
         if not user.is_active or (profile is None and not user.is_superuser) or (profile and not profile.activo):
             return error('FORBIDDEN', 'Cuenta no disponible.', 403)
+        patient = own_patient(user, profile, lock=True)
+        if PATIENT_FIELDS.intersection(data) and patient is None:
+            return error('FORBIDDEN', 'Solo el paciente activo puede editar sus datos personales adicionales.', 403)
+        try:
+            patient_values = validate_patient_data(data)
+        except ValidationError as exc:
+            return error('VALIDATION_ERROR', exc.messages[0], 400)
         values, problem = validar_campos(data, existente=user)
         if problem:
             return error('VALIDATION_ERROR', problem, 400)
@@ -94,4 +110,5 @@ def own_profile(request):
         if profile is not None and 'telefono' in values:
             profile.telefono = values['telefono']
             profile.save(update_fields=['telefono', 'fecha_actualizacion'])
-    return JsonResponse({'user': dto(user)})
+        save_patient_data(patient, patient_values)
+    return JsonResponse({'user': own_dto(user)})

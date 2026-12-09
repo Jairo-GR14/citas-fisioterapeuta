@@ -114,9 +114,9 @@ function Details({ kind, item, user }) {
   const role = user?.role;
   const contact = kind === 'physio' && professionalContact(item, user);
   const rows = kind === 'patient' ? [
-    ['Usuario', item.username], ['Correo', item.email], ['Teléfono', item.telefono],
+    ['Usuario', item.username], ['Correo', item.email], ['Teléfono del paciente', item.telefono],
     ['Fecha de nacimiento', item.fecha_nacimiento], ['Dirección', item.direccion],
-    ['Contacto de emergencia', item.contacto_emergencia], ['Teléfono de emergencia', item.telefono_emergencia],
+    ['Nombre del contacto de emergencia', item.contacto_emergencia], ['Teléfono del contacto de emergencia', item.telefono_emergencia],
   ] : kind === 'physio' ? [['Especialidad', item.especialidad], ['Cédula profesional', item.cedula_profesional],
     ['Descripción', item.descripcion], ['Fecha de registro', item.fecha_registro],
     ...(contact ? [['Correo', contact.email], ['Teléfono', contact.telefono]] : [])]

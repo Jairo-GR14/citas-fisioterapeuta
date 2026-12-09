@@ -40,7 +40,16 @@ function report(r) {
 function profile(payload, user) {
   const p = payload?.user;
   if (!p || id(p.id) !== String(user.id) || p.role !== user.role || p.activo !== true) malformed();
-  return Object.fromEntries(['username','first_name','last_name','email','telefono'].map(k => [k,text(p[k])]));
+  const result = Object.fromEntries(['username','first_name','last_name','email','telefono'].map(k => [k,text(p[k])]));
+  if (user.role === 'PACIENTE' && p.patientDetails !== null) {
+    const details = p.patientDetails;
+    if (!details || typeof details !== 'object' || Array.isArray(details)) malformed();
+    const birth = text(details.fecha_nacimiento);
+    if (birth) date(birth);
+    return {...result, fecha_nacimiento: birth, ...Object.fromEntries(['direccion','contacto_emergencia','telefono_emergencia'].map(k=>[k,text(details[k])]))};
+  }
+  if (p.patientDetails !== null) malformed();
+  return result;
 }
 export function createCompletionApiRepository(transport) {
   const request = async (user, path, options) => identity(await transport.request(path, options), user);

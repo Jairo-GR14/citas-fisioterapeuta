@@ -23,13 +23,13 @@ test('REC-B01 métricas reales y agenda del día', async ({ recepcionista: page 
 });
 
 test('REC-B02 accesos del rol de recepción', async ({ recepcionista: page }) => {
-  const links = page.locator('.dashboard-modules a');
+  const nav = page.getByRole('navigation', { name: 'Navegación principal' });
   for (const label of ['Pacientes', 'Fisioterapeutas', 'Servicios y precios', 'Citas', 'Agenda', 'Notificaciones']) {
-    await expect(links.filter({ hasText: label })).toHaveCount(1);
+    await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
   }
-  await expect(links.filter({ hasText: 'Usuarios y roles' })).toHaveCount(0);
-  await expect(links.filter({ hasText: 'Reportes' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Gestión de recepción', exact: true })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Usuarios y roles', exact: true })).toHaveCount(0);
+  await expect(nav.getByRole('link', { name: 'Reportes', exact: true })).toHaveCount(0);
+  await expect(page.locator('section[aria-labelledby="dashboard-modules-title"]')).toHaveCount(0);
 });
 
 test('REC-B03 actualización del panel sin datos clínicos', async ({ recepcionista: page }) => {

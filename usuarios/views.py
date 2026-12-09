@@ -26,6 +26,7 @@ from pacientes.models import Paciente
 
 from .decorators import rol_requerido
 from .models import PerfilUsuario
+from .patient_profile import PATIENT_FIELDS, own_patient, patient_data, validate_patient_data, save_patient_data
 
 
 # =========================================================
@@ -493,6 +494,7 @@ def perfil(request):
         "usuarios/perfil.html",
         {
             "perfil_usuario": perfil_usuario,
+            "datos_paciente": patient_data(own_patient(request.user, perfil_usuario)),
         },
     )
 
@@ -509,6 +511,18 @@ def editar_perfil(request):
     )
 
     if request.method == "POST":
+
+        extra = {key: request.POST[key] for key in PATIENT_FIELDS if key in request.POST}
+        if extra and own_patient(request.user, perfil_usuario) is None:
+            raise PermissionDenied("No puedes editar datos de otro paciente.")
+        try:
+            patient_values = validate_patient_data(extra)
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+            return render(request, "usuarios/editar_perfil.html", {
+                "perfil_usuario": perfil_usuario,
+                "datos_paciente": {**(patient_data(own_patient(request.user, perfil_usuario)) or {}), **extra},
+            })
 
         nombre = request.POST.get(
             "nombre", ""
@@ -549,6 +563,7 @@ def editar_perfil(request):
                 "usuarios/editar_perfil.html",
                 {
                     "perfil_usuario": perfil_usuario,
+                    "datos_paciente": patient_data(own_patient(request.user, perfil_usuario)),
                 },
             )
 
@@ -565,6 +580,7 @@ def editar_perfil(request):
                 "usuarios/editar_perfil.html",
                 {
                     "perfil_usuario": perfil_usuario,
+                    "datos_paciente": patient_data(own_patient(request.user, perfil_usuario)),
                 },
             )
 
@@ -587,11 +603,21 @@ def editar_perfil(request):
                 "usuarios/editar_perfil.html",
                 {
                     "perfil_usuario": perfil_usuario,
+                    "datos_paciente": patient_data(own_patient(request.user, perfil_usuario)),
                 },
             )
 
         # Guardar los cambios.
         with transaction.atomic():
+
+            if patient_values:
+                # Recheck the authenticated role and activity inside the write transaction.
+                locked_user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+                locked_profile = PerfilUsuario.objects.select_for_update().filter(usuario=locked_user).first()
+                patient = own_patient(locked_user, locked_profile, lock=True)
+                if patient is None:
+                    raise PermissionDenied("Tu expediente no está disponible.")
+                save_patient_data(patient, patient_values)
 
             request.user.first_name = nombre
             request.user.last_name = apellidos
@@ -630,6 +656,7 @@ def editar_perfil(request):
         "usuarios/editar_perfil.html",
         {
             "perfil_usuario": perfil_usuario,
+            "datos_paciente": patient_data(own_patient(request.user, perfil_usuario)),
         },
     )
 

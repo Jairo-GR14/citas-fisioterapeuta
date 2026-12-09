@@ -146,7 +146,7 @@ function ApplicationLayout({ onLogout, loggingOut }) {
           </nav>
           <div className="nav-logout">
             <Button variant="secondary" disabled={loggingOut} aria-busy={loggingOut} onClick={onLogout}>{loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}</Button>
-            <p>{API_MODE ? 'Tu sesión se gestiona con Django. Los datos de los módulos habilitados se guardan en Django.' : 'Sesión y cambios solo en memoria. Cerrar sesión conserva los cambios ficticios; recargar restablece los datos y cierra la sesión.'}</p>
+            {!API_MODE && <p>Sesión y cambios solo en memoria. Cerrar sesión conserva los cambios ficticios; recargar restablece los datos y cierra la sesión.</p>}
           </div>
         </aside>
         <div id="navigation-content" tabIndex={-1} className="nav-content">

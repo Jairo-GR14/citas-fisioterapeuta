@@ -86,3 +86,44 @@ class AccountApiTests(TestCase):
         self.assertEqual(client.patch(PROFILE,{'first_name':'QA'},content_type='application/json').status_code,403)
         token=client.get('/api/v1/auth/csrf/').json()['csrfToken']
         self.assertEqual(client.patch(PROFILE,{'first_name':'QA'},content_type='application/json',HTTP_X_CSRFTOKEN=token).status_code,200)
+
+    def test_patient_profile_fields_shared_with_html_and_no_clinical_changes(self):
+        user = self.create_account()
+        patient = user.perfil.paciente
+        patient.antecedentes_medicos = 'Privado QA'
+        patient.save()
+        self.client.force_login(user)
+        data = dict(fecha_nacimiento='2001-03-04', direccion='Calle QA', contacto_emergencia='Contacto QA', telefono_emergencia='5550000000')
+        response = self.client.patch(PROFILE, data, content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['user']['patientDetails'], data)
+        self.assertContains(self.client.get('/usuarios/perfil/'), 'Calle QA')
+        response = self.client.post('/usuarios/perfil/editar/', dict(nombre=user.first_name, apellidos=user.last_name, email=user.email, telefono='5550000011', direccion='Otra calle QA'))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get(PROFILE).json()['user']['patientDetails']['direccion'], 'Otra calle QA')
+        patient.refresh_from_db()
+        self.assertEqual(patient.antecedentes_medicos, 'Privado QA')
+        self.assertEqual(patient.telefono_emergencia, '5550000000')
+        self.assertEqual(self.client.patch(PROFILE, {'fecha_nacimiento':'','telefono_emergencia':''}, content_type='application/json').status_code, 200)
+        patient.refresh_from_db()
+        self.assertIsNone(patient.fecha_nacimiento)
+        self.assertEqual(patient.telefono_emergencia, '')
+
+    def test_patient_profile_rejects_invalid_and_foreign_fields_atomically(self):
+        user = self.create_account(); self.client.force_login(user)
+        for data in ({'fecha_nacimiento':'3000-01-01'}, {'fecha_nacimiento':'2026-02-30'}, {'direccion':'x'*256}, {'telefono_emergencia':123}, {'contacto_emergencia':'a\x00b'}, {'antecedentes_medicos':'No'}, {'patientId':'2'}):
+            self.assertEqual(self.client.patch(PROFILE, {'first_name':'No cambiar', **data}, content_type='application/json').status_code, 400)
+        user.refresh_from_db()
+        self.assertEqual(user.first_name, 'Nombre QA')
+        self.assertEqual(user.perfil.paciente.direccion, '')
+        user.perfil.paciente.activo = False
+        user.perfil.paciente.save(update_fields=['activo'])
+        self.assertEqual(self.client.patch(PROFILE, {'direccion':'No'}, content_type='application/json').status_code, 403)
+
+    def test_nonpatient_cannot_modify_patient_details(self):
+        user = User.objects.create_user(username='qa_recep', password=PASSWORD)
+        PerfilUsuario.objects.create(usuario=user, rol='RECEPCIONISTA')
+        self.client.force_login(user)
+        self.assertIsNone(self.client.get(PROFILE).json()['user']['patientDetails'])
+        self.assertEqual(self.client.patch(PROFILE, {'direccion':'No'}, content_type='application/json').status_code, 403)
+        self.assertEqual(self.client.post('/usuarios/perfil/editar/', {'direccion':'No'}).status_code, 403)

@@ -10,6 +10,11 @@ const common = [
   ['first_name','Nombre','text',150], ['last_name','Apellidos','text',150],
   ['email','Correo electrónico','email',254], ['telefono','Teléfono','tel',20],
 ];
+const patientFields = [
+  ['fecha_nacimiento','Fecha de nacimiento','date'], ['direccion','Dirección','text',255],
+  ['contacto_emergencia','Nombre del contacto de emergencia','text',150],
+  ['telefono_emergencia','Teléfono del contacto de emergencia','tel',20],
+];
 function Fields({ fields, values, set, disabled, optional=[] }) {
   return fields.map(([name,label,type,max]) => <label key={name}>{label}{optional.includes(name) ? ' (opcional)' : ' *'}
     <input name={name} type={type} maxLength={max} required={!optional.includes(name)} value={values[name] ?? ''}
@@ -39,12 +44,13 @@ export function ProfilePage() {
   useEffect(()=>{let active=true; services.getOwnProfile().then(data=>{if(active)set(data);}).catch(e=>{if(active)setLoadError(e.message);});return()=>{active=false;};},[session.user.id]);
   if(loadError)return <Alert tone="error">{loadError}</Alert>;
   if(!values)return <PageState kind="loading" title="Consultando perfil" description="Cargando tus datos de Django."/>;
+  const editableFields = session.user.role === 'PACIENTE' && Object.hasOwn(values, 'fecha_nacimiento') ? [...common,...patientFields] : common;
   return <section className="completion-page"><h1>Mi perfil</h1><Card><h2>Datos personales</h2><p>Usuario: {values.username}</p><p>Rol: {session.user.role}</p>
     <form className="completion-form" onSubmit={e=>profile.submit(e,async notify=>{
-      const data=Object.fromEntries(common.map(([k])=>[k,values[k]]));
+      const data=Object.fromEntries(editableFields.map(([k])=>[k,values[k]]));
       if(values.current_password)data.current_password=values.current_password;
       const result=await services.updateOwnProfile(data);set(result);await refresh();notify('Perfil guardado correctamente.');
-    })}><Fields fields={[...common,['current_password','Contraseña actual (para cambiar correo)','password',256]]} values={values} set={set} disabled={profile.busy||password.busy} optional={['telefono','current_password']}/>
+    })}><Fields fields={[...editableFields,['current_password','Contraseña actual (para cambiar correo)','password',256]]} values={values} set={set} disabled={profile.busy||password.busy} optional={['telefono','current_password',...patientFields.map(([k])=>k)]}/>
     <Feedback state={profile}/><Button type="submit" disabled={profile.busy||password.busy}>Guardar perfil</Button></form></Card>
     <Card><h2>Cambiar contraseña</h2><form className="completion-form" onSubmit={e=>password.submit(e,async notify=>{
       if(passwords.new_password!==passwords.confirm)throw new Error('Las contraseñas no coinciden.');

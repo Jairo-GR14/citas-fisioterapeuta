@@ -18,7 +18,7 @@ import { ApiClinicalList, ApiClinicalCase, ApiCaseRecipes, ApiMyRecipes, ApiMyPr
 import { ClinicalListPage, ClinicalCasePage, MyProgressPage } from '../clinical/ClinicalPages.jsx';
 import { CaseIndicationsPage, MyIndicationsPage, RatingsPage, NotificationsPage, ReportsPage, ApiNotificationsPage } from '../completion/CompletionPages.jsx';
 import { Badge, Button, PageState, SharedComponentsPreview } from '../../shared/ui/index.js';
-import { homeForSession, featureLinksForSession, masterLinksForSession, appointmentLinksForSession, clinicalLinksForSession, completionLinksForSession, MASTER_ROUTES, APPOINTMENT_ROUTES, CLINICAL_ROUTES, COMPLETION_ROUTES, PANEL_ROUTES, PENDING_CAPABILITIES, routeAccess, routeTitle } from './routes.js';
+import { homeForSession, featureLinksForSession, masterLinksForSession, appointmentLinksForSession, clinicalLinksForSession, completionLinksForSession, MASTER_ROUTES, APPOINTMENT_ROUTES, CLINICAL_ROUTES, COMPLETION_ROUTES, PANEL_ROUTES, routeAccess, routeTitle } from './routes.js';
 import './navigation.css';
 
 const API_MODE = DATA_MODE === 'api';
@@ -94,8 +94,6 @@ function ApplicationLayout({ onLogout, loggingOut }) {
   const previousLocation = useRef(location.key);
   const role = session.user.role;
   const roleLabel = ROLE_CATALOG.find((item) => item.value === role)?.label ?? 'Rol no reconocido';
-  const newlyEnabled = new Set(['Agenda', 'Agenda propia', 'Agenda y disponibilidad', 'Agendar citas', 'Confirmar, reprogramar y cancelar', 'Reservar una cita', 'Mis citas', 'Reportes', 'Indicaciones y recetas', 'Mis indicaciones', 'Calificar atención']);
-  const pendingEntries = (PENDING_CAPABILITIES[role] ?? []).filter((item) => !newlyEnabled.has(item) && !(API_MODE && role === 'ADMINISTRADOR' && item === 'Usuarios y roles'));
 
   useEffect(() => {
     if (previousLocation.current === location.key) return;
@@ -147,12 +145,6 @@ function ApplicationLayout({ onLogout, loggingOut }) {
             {!API_MODE && completionLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
             <NavLink to="/componentes"><span className="material-icons" aria-hidden="true">widgets</span>Catálogo de interfaz</NavLink>
           </nav>
-          <section aria-labelledby="pending-capabilities-title" className="nav-pending">
-            <h2 id="pending-capabilities-title">Próximos módulos</h2>
-            <p>Módulos adicionales o funcionalidades que todavía requieren API real.</p>
-            <ul>{pendingEntries.map((label) => <li key={label}><span>{label}</span><Badge>Pendiente</Badge></li>)}
-              <li><span>{API_MODE ? 'Módulos de gestión sin API real' : 'API Django y persistencia real'}</span><Badge>Pendiente</Badge></li></ul>
-          </section>
           <div className="nav-logout">
             <Button variant="secondary" disabled={loggingOut} aria-busy={loggingOut} onClick={onLogout}>{loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}</Button>
             <p>{API_MODE ? 'Tu sesión se gestiona con Django. Los datos de los módulos habilitados se guardan en Django.' : 'Sesión y cambios solo en memoria. Cerrar sesión conserva los cambios ficticios; recargar restablece los datos y cierra la sesión.'}</p>
@@ -208,7 +200,7 @@ export function AppRoutes() {
   return (
     <div className="nav-app">
       <a className="ui-skip-link" href={loading ? '#navigation-route-start' : hasLayout ? '#navigation-content' : '#public-content'}>Saltar al contenido principal</a>
-      {API_MODE ? <div className="nav-demo-banner"><strong>Fisio-Citas · Entorno local</strong><span>Demostración conectada a Django. Utiliza únicamente datos de prueba.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
+      {!API_MODE && <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
       {loggingOut && <p className="nav-operation" role="status">{API_MODE ? 'Cerrando sesión Django…' : 'Cerrando sesión de demostración…'}</p>}
       {logoutError && <div className="nav-operation" role="alert">{logoutError} <Button variant="secondary" onClick={() => setLogoutError('')}>Cerrar aviso</Button></div>}
       <div id="navigation-route-start" tabIndex={-1}>

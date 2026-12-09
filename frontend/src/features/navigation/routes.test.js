@@ -110,4 +110,11 @@ test('Títulos específicos; nuevo precede a detalle; rutas desconocidas no pare
   assert.equal(routeTitle('/panel/paciente'), 'Mi panel');
   assert.equal(routeTitle('/panel/desconocido'), 'Página no encontrada');
   assert.equal(routeTitle('/login'), 'Iniciar sesión');
+  assert.equal(routeTitle('/registro'), 'Crear cuenta');
+  assert.equal(routeTitle('/perfil'), 'Mi perfil');
+  assert.equal(routeTitle('/recuperar-contrasena'), 'Recuperar contraseña');
+  assert.equal(routeTitle('/restablecer-contrasena'), 'Restablecer contraseña');
+  assert.equal(routeTitle('/contacto-prioritario/'), 'Contacto prioritario');
+  assert.equal(routeTitle('/reportes'), 'Reportes');
+  assert.equal(routeTitle('/ruta-inexistente'), 'Página no encontrada');
 });

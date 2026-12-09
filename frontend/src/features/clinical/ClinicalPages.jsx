@@ -31,7 +31,7 @@ const toneFor = { CONFIRMADA: 'info', EN_PROCESO: 'warning', FINALIZADA: 'succes
 const statusLabel = { CONFIRMADA: 'Confirmada', EN_PROCESO: 'En proceso', FINALIZADA: 'Finalizada' };
 
 function ClinicalHeader({ title, description }) {
-  return <header className="clinical-heading"><p className="clinical-eyebrow">FisioWeb · seguimiento clínico</p>
+  return <header className="clinical-heading"><p className="clinical-eyebrow">Fisio-Citas · seguimiento clínico</p>
     <h1>{title}</h1><p>{description || 'Registros completamente ficticios, disponibles solo en esta sesión de demostración.'}</p>
     <Alert tone="info">Simulación local: no es un expediente médico real, no se guarda en Django y se restablece al recargar la aplicación.</Alert>
   </header>;

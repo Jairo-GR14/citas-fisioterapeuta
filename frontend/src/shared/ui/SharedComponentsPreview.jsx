@@ -26,7 +26,7 @@ export function SharedComponentsPreview() {
         <div className="ui-container ui-header__inner">
           <div className="ui-brand">
             <span className="ui-brand__mark material-icons" aria-hidden="true">spa</span>
-            <div><span className="ui-brand__name">FisioWeb</span><span className="ui-brand__caption">Biblioteca de interfaz</span></div>
+            <div><span className="ui-brand__name">Fisio-Citas</span><span className="ui-brand__caption">Biblioteca de interfaz</span></div>
           </div>
           <Badge tone="warning">Prototipo sin conexión</Badge>
         </div>
@@ -114,7 +114,7 @@ export function SharedComponentsPreview() {
         </section>
       </main>
       <footer className="ui-footer ui-container">
-        <p>FisioWeb · Catálogo de componentes compartidos</p>
+        <p>Fisio-Citas · Catálogo de componentes compartidos</p>
         <p>Propuesta visual provisional · Sin conexión a servicios de datos</p>
       </footer>
       <ConfirmationModal open={modalOpen} title="¿Confirmar esta demostración?" onCancel={() => closeDemo(false)} onConfirm={() => closeDemo(true)} confirmLabel="Confirmar ejemplo">

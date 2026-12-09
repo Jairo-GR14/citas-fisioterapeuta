@@ -64,7 +64,7 @@ export const COMPLETION_ROUTES = Object.freeze([
   { path: '/mis-indicaciones', page: 'MyIndicationsPage', api: true, roles: [ROLES.PACIENTE], title: 'Mis indicaciones' },
   { path: '/mis-calificaciones', page: 'RatingsPage', api: true, roles: [ROLES.PACIENTE], title: 'Calificar atención' },
   { path: '/notificaciones', page: 'NotificationsPage', api: true, roles: ALL, title: 'Notificaciones' },
-  { path: '/reportes', page: 'ReportsPage', api: true, roles: [ROLES.ADMINISTRADOR], title: 'Reportes básicos' },
+  { path: '/reportes', page: 'ReportsPage', api: true, roles: [ROLES.ADMINISTRADOR], title: 'Reportes' },
 ].map(Object.freeze));
 export function completionLinksForSession(session) {
   const role = session?.user?.role;
@@ -117,8 +117,9 @@ export function featureLinksForSession(session, mode) {
 }
 
 export function routeTitle(pathname) {
-  const fixed = { '/login': 'Iniciar sesión', '/registro': 'Crear cuenta', '/perfil': 'Mi perfil', '/componentes': 'Catálogo de interfaz', '/acceso-denegado': 'Acceso denegado' };
-  if (fixed[pathname]) return fixed[pathname];
+  const fixed = { '/login': 'Iniciar sesión', '/registro': 'Crear cuenta', '/perfil': 'Mi perfil', '/recuperar-contrasena': 'Recuperar contraseña', '/restablecer-contrasena': 'Restablecer contraseña', '/contacto-prioritario': 'Contacto prioritario', '/componentes': 'Catálogo de interfaz', '/acceso-denegado': 'Acceso denegado' };
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  if (Object.hasOwn(fixed, normalized)) return fixed[normalized];
   if (Object.values(PANEL_ROUTES).includes(pathname)) return 'Mi panel';
   return featureRoute(pathname)?.title ?? 'Página no encontrada';
 }

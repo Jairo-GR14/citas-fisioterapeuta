@@ -10,7 +10,7 @@ const dateLabel = (date) => date ? new Intl.DateTimeFormat('es-MX', { dateStyle:
 const initial = { tipo: 'INDICACION', titulo: '', contenido: '', recomendaciones: '', proxima_revision: '' };
 function Header({ title, description }) {
   const { session } = useAuth();
-  return <header className="completion-heading"><p className="completion-kicker">FisioWeb · módulos complementarios</p><h1>{title}</h1>
+  return <header className="completion-heading"><p className="completion-kicker">Fisio-Citas · módulos complementarios</p><h1>{title}</h1>
     <p>{description}</p><Alert tone="info">{session?.mode === 'api' ? 'Información persistida en Django.' : 'Datos ficticios en memoria. No se envían notificaciones ni recetas reales; al recargar se restablece la demostración.'}</Alert></header>;
 }
 function Failure({ error, retry }) {
@@ -160,7 +160,7 @@ export function ReportsPage() {
   const { session } = useAuth();
   const result = useResource('getBasicReport');
   const statusLabel = { PROGRAMADA: 'Programadas', CONFIRMADA: 'Confirmadas', EN_PROCESO: 'En proceso', FINALIZADA: 'Finalizadas', CANCELADA: 'Canceladas' };
-  return <section className="completion-page"><Header title="Reportes básicos" description="Indicadores administrativos agregados, sin expedientes clínicos ni cobros reales." />
+  return <section className="completion-page"><Header title="Reportes" description="Indicadores administrativos agregados, sin expedientes clínicos ni cobros reales." />
     {session?.mode === 'api' && <DetailedReports key={session.user.id} />}
     {result.loading ? <PageState kind="loading" /> : result.error ? <Failure error={result.error} retry={result.retry} /> :
       <><div className="completion-metrics">

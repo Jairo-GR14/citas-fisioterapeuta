@@ -30,7 +30,11 @@ Archivo externo: `FisioCitas_QA_Paciente_de46862_EVIDENCIAS_20261208_173752.zip`
 - Se aprobaron también las pruebas dirigidas de cuentas, reportes y recuperación, y la compilación React. No se suman de nuevo al total.
 - Docker local: web, backend y PostgreSQL saludables, acceso loopback. No es despliegue público.
 - La recuperación usa correo de captura local; SMTP real, datos auténticos de contacto y controles de seguridad para exposición pública pendientes de configuración.
-- La comprobación manual de reportes y recuperación en navegador no está confirmada; las nuevas funcionalidades tienen pruebas dirigidas y de regresión, pero no todos sus flujos tienen una prueba E2E específica.
+- Al cerrar la campaña automatizada, la comprobación manual aún estaba pendiente; véase la actualización posterior al final de este documento. No todos los flujos nuevos tienen una prueba E2E específica.
 - Se cierra la suite publicada de fisioterapeuta de 61 casos; el caso adicional mencionado por Kevin no se suma sin evidencia revisada.
 - Fixtures del paciente con fechas fijas de diciembre de 2026: actualizar fechas y expectativas antes de una campaña posterior al 20 de diciembre.
 - La suite de Juan se incorpora con adaptaciones de portabilidad y evidencias, sin modificar el código funcional ni alterar los criterios de aprobación.
+
+### Actualización manual del despliegue local (8 de diciembre de 2026)
+
+Se observó el acceso al panel administrativo y al catálogo de pacientes, la apertura de reportes detallados, la consulta de perfil, el contacto prioritario sin canales configurados y la recuperación de contraseña mediante correo local, con acceso posterior al panel de paciente y rechazo del enlace reutilizado. No se incluyen capturas con datos personales ni tokens. Quedan sin confirmación manual específica el guardado/recarga del perfil, las consultas de los cinco reportes y un nuevo registro público. Las cifras de regresión automatizada anteriores no cambian.

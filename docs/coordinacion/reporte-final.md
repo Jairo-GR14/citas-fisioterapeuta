@@ -1,5 +1,27 @@
 # Reporte de coordinacion - Fisio-Citas
 
+## Estado de entrega — 8 de diciembre de 2026
+
+Fisio-Citas es una aplicación web de gestión de citas y seguimiento de fisioterapia. El frontend React/Vite utiliza la API de Django mediante sesión y CSRF; PostgreSQL 16 es el motor objetivo. La versión integrada incluye cuatro roles (administrador, recepcionista, fisioterapeuta y paciente), usuarios, expedientes, profesionales, servicios/precios, horarios, agenda, citas, consultas, valoraciones, tratamientos, progreso, recetas, notificaciones, calificaciones, reportes y gestión de cuenta propia.
+
+**Entrega local demostrable.** La regresión de la versión funcional `de46862` se cerró con 1,174/1,174 casos aprobados (697 Django/PostgreSQL, 200 React, 80 administrador, 89 recepción, 61 fisioterapeuta, 46 paciente y un escenario integral de diez etapas). El commit `44bdd2b` publica el cierre de QA y la suite del paciente. El total corresponde a las ejecuciones del plan, no a una certificación de seguridad ni a 1,174 requisitos independientes.
+
+Comprobaciones manuales observadas en Docker: acceso a `/login`, inicio de sesión administrativo, panel con datos Django, listado de pacientes, apertura de reportes detallados, consulta del perfil propio, contacto prioritario sin canales configurados y flujo de recuperación con correo local, acceso posterior como paciente y rechazo del enlace reutilizado. Pendientes de confirmación manual específica: guardar y recargar los cambios del perfil, consultar los cinco tipos de reportes y completar un nuevo registro público de paciente. No se consideran fallos detectados ni pruebas manuales aprobadas sin evidencia.
+
+El entorno de entrega utiliza HTTP en `127.0.0.1:8088` y una base de despliegue separada. No introducir datos clínicos reales. El correo se captura localmente; SMTP real, canales de contacto de la clínica, TLS, configuración de exposición pública y revisión de controles contra abuso quedan fuera del despliegue local validado. Los importes finales registrados no representan cobros reales ni contabilidad.
+
+Los ajustes de presentación posteriores a la regresión se limitan a nombre visible, títulos y textos informativos; no cambian la API, permisos, estados clínicos ni modelo de datos. Su validación se registra por separado del resultado histórico de QA.
+
+### Equipo y entrega
+
+Jairo: frontend React, integración y coordinación. Juan: servicios/precios, recetas/indicaciones y QA del paciente. Salazar: consultas/valoraciones y trabajo de recepción. Kevin: tratamientos/progreso y trabajo de QA de fisioterapeuta. Jairo consolidó las campañas automatizadas, las correcciones de integración y el despliegue local.
+
+Conservar los contratos API y las evidencias originales fuera del repositorio cuando contengan capturas o artefactos de ejecución. El ZIP académico de código se crea a partir del commit final mediante `git archive`, nunca copiando toda la carpeta de trabajo. No incluir archivos de claves, bases locales, correo de recuperación, entornos virtuales ni respaldos sin rastrear. Verificar antes de entregar el contenido del ZIP y el requisito académico de infraestructura.
+
+Referencia de resultados: `docs/qa/REPORTE_QA_FINAL.md`. El caso adicional de fisioterapeuta comunicado por Kevin no se añade al total sin evidencia revisada. Los apartados anteriores del historial de coordinación que se conservan abajo no representan pendientes actuales si ya fueron resueltos.
+
+---
+
 ## Estado vigente al 8 de diciembre de 2026
 
 La aplicacion React se encuentra integrada

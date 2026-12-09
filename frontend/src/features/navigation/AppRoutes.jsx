@@ -118,9 +118,9 @@ function ApplicationLayout({ onLogout, loggingOut }) {
       if (event.key === 'Escape' && menuOpen) { event.preventDefault(); closeMenu(); }
     }}>
       <header className="nav-header">
-        <Link className="nav-brand" to={homeForSession(session)} aria-label="FisioWeb · Mi panel">
+        <Link className="nav-brand" to={homeForSession(session)} aria-label="Fisio-Citas · Mi panel">
           <span className="material-icons nav-brand-mark" aria-hidden="true">spa</span>
-          <span>FisioWeb<small>Tu espacio de bienestar</small></span>
+          <span>Fisio-Citas<small>Tu espacio de bienestar</small></span>
         </Link>
         <div className="nav-identity"><strong>{session.user.displayName}</strong><span>{roleLabel}</span></div>
         <Button ref={toggleRef} variant="secondary" className="nav-menu-toggle" aria-controls="role-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
@@ -201,14 +201,14 @@ export function AppRoutes() {
   }
   const layout = <ApplicationLayout onLogout={handleLogout} loggingOut={loggingOut} />;
   useEffect(() => {
-    document.title = `${API_MODE && isRealUsersPath(location.pathname) ? 'Usuarios y roles' : routeTitle(location.pathname)} · FisioWeb`;
+    document.title = `${API_MODE && isRealUsersPath(location.pathname) ? 'Usuarios y roles' : routeTitle(location.pathname)} · Fisio-Citas`;
     (document.getElementById('navigation-content') ?? document.getElementById('public-content') ?? document.getElementById('navigation-route-start'))?.focus();
   }, [location.pathname]);
 
   return (
     <div className="nav-app">
       <a className="ui-skip-link" href={loading ? '#navigation-route-start' : hasLayout ? '#navigation-content' : '#public-content'}>Saltar al contenido principal</a>
-      {API_MODE ? <div className="nav-demo-banner"><strong>Sesión Django real · Entorno local</strong><span>La autenticación utiliza la API de Juan; usuarios y roles ya tienen API; pacientes, fisioterapeutas, horarios, citas y servicios ya tienen API; Consultas, valoraciones, recetas, tratamientos y progreso tienen conexión API; los dashboards, notificaciones, calificaciones y reportes básicos consultan datos de Django.</span><span>No utilices expedientes de pacientes reales para probar.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
+      {API_MODE ? <div className="nav-demo-banner"><strong>Fisio-Citas · Entorno local</strong><span>Demostración conectada a Django. Utiliza únicamente datos de prueba.</span></div> : <div className="nav-demo-banner"><strong>Demostración mock</strong><span>Datos ficticios · Sin conexión a Django ni a una API · Guardas solo de interfaz</span><span>Cambios en memoria hasta recargar · Altas sin acceso nuevo ni envío de credenciales</span></div>}
       {loggingOut && <p className="nav-operation" role="status">{API_MODE ? 'Cerrando sesión Django…' : 'Cerrando sesión de demostración…'}</p>}
       {logoutError && <div className="nav-operation" role="alert">{logoutError} <Button variant="secondary" onClick={() => setLogoutError('')}>Cerrar aviso</Button></div>}
       <div id="navigation-route-start" tabIndex={-1}>

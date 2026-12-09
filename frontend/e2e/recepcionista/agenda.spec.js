@@ -11,10 +11,16 @@ async function selectBooking(page, date) {
 
 test('REC-E01 agenda diaria con detalle de la cita', async ({ recepcionista: page }) => {
   await page.goto('/agenda');
-  const response = page.waitForResponse((r) => r.url().includes('/api/v1/citas/calendario/?start=')
-    && r.request().method() === 'GET');
   await page.getByLabel('Consultar fecha', { exact: true }).fill(manifest.date);
-  expect((await response).status()).toBe(200);
+  await expect(page.getByRole('button', { name: 'Mes', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const event = page.locator(`.calendar-event[href="/citas/${manifest.appointments.PROGRAMADA}"]`);
+  await expect(event).toBeVisible();
+  await page.getByRole('button', { name: 'Semana', exact: true }).click();
+  await expect(event).toBeVisible();
+  await expect(page.locator('.calendar-cell')).toHaveCount(7);
+  await page.getByRole('button', { name: 'Lista', exact: true }).click();
+  await expect(page.getByRole('row', { name: /Programada/ })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Día', exact: true }).click();
   await expect(page.locator('.appointments-day')).toBeVisible();
   const row = page.getByRole('row', { name: /Programada/ });
   await expect(row).toHaveCount(1);
@@ -46,7 +52,9 @@ test('REC-E02 disponibilidad coherente con Django', async ({ recepcionista: page
 
 test('REC-E03 estados administrativos visibles en el calendario', async ({ recepcionista: page }) => {
   await page.goto('/agenda');
-  const response = page.waitForResponse((r) => r.url().includes('/api/v1/citas/calendario/?start=')
+  await page.getByRole('button', { name: 'Día', exact: true }).click();
+  const response = page.waitForResponse((r) => r.url().includes('/api/v1/citas/calendario/')
+    && new URL(r.url()).searchParams.get('start') === manifest.appointmentDates.CANCELADA
     && r.request().method() === 'GET');
   await page.getByLabel('Consultar fecha', { exact: true }).fill(manifest.appointmentDates.CANCELADA);
   expect((await response).status()).toBe(200);

@@ -26,7 +26,7 @@ test('REC-A03 panel y menú derivados de API real de recepción', async ({ page 
   expect(dashboard.body).toMatchObject({ mode: 'api', role: 'RECEPCIONISTA' });
   const nav = page.getByRole('navigation');
   for (const label of ['Mi panel', 'Pacientes', 'Fisioterapeutas', 'Servicios y precios',
-    'Citas', 'Agenda diaria', 'Notificaciones']) {
+    'Citas', 'Agenda', 'Notificaciones']) {
     await expect(nav.getByRole('link', { name: label, exact: false })).toBeVisible();
   }
   await expect(nav.getByRole('link', { name: 'Reportes', exact: false })).toHaveCount(0);

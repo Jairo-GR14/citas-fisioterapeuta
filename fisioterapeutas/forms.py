@@ -56,7 +56,8 @@ class DatosFisioterapeutaForm(forms.Form):
     cedula_profesional = forms.CharField(
         label="Cédula profesional",
         max_length=50,
-        required=False,
+        required=True,
+        error_messages={"required": "La cédula profesional es obligatoria."},
         widget=forms.TextInput(
             attrs={"class": ESTILO}
         ),

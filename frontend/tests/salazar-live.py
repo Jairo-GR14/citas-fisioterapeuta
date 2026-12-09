@@ -42,7 +42,7 @@ def seed():
     profile("qa-recepcion", "RECEPCIONISTA")
     p = Paciente.objects.create(usuario=profile("qa-paciente", "PACIENTE"))
     other = Paciente.objects.create(usuario=profile("qa-otro", "PACIENTE"))
-    f = Fisioterapeuta.objects.create(usuario=profile("qa-fisio", "FISIOTERAPEUTA"))
+    f = Fisioterapeuta.objects.create(usuario=profile("qa-fisio", "FISIOTERAPEUTA"), cedula_profesional="QA-SALAZAR-CED")
     day = timezone.localdate() + timedelta(days=8)
     HorarioDisponible.objects.create(fisioterapeuta=f, dia_semana=day.isoweekday(),
                                     hora_inicio="09:00", hora_fin="13:00", activo=True)

@@ -29,3 +29,33 @@
 .appointments-booking-form .ui-alert { margin-bottom: 1.3rem; }
 @media (max-width: 950px) { .appointments-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .appointments-filters, .appointments-form-grid, .appointments-details { grid-template-columns: minmax(0, 1fr); } }
+
+/* Agenda civil de la clínica: cuadrícula desplazable dentro del panel en móvil. */
+.calendar-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.8rem; margin-block:1rem; }
+.calendar-buttons { display:flex; flex-wrap:wrap; gap:.35rem; }
+.calendar-title { flex:1 1 14rem; margin:0; text-align:center; text-transform:capitalize; }
+.calendar-legend { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:1rem; font-size:.8rem; }
+.calendar-state { border-radius:.35rem; padding:.35rem .55rem; font-weight:650; }
+.calendar-state--PROGRAMADA { background:#dbeafe; color:#1e3a8a; }
+.calendar-state--CONFIRMADA { background:#dcfce7; color:#14532d; }
+.calendar-state--EN_PROCESO { background:#fef3c7; color:#78350f; }
+.calendar-state--FINALIZADA { background:#e2e8f0; color:#334155; }
+.calendar-state--CANCELADA { background:#fee2e2; color:#991b1b; }
+.calendar-state--UNKNOWN { background:#f5f5f4; color:#292524; }
+.calendar-container { min-width:0; max-width:100%; }
+.calendar-scroll { max-width:100%; overflow-x:auto; border:1px solid #d6d3d1; border-radius:.75rem; background:#fff; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); min-width:650px; }
+.calendar-weekday { padding:.65rem .4rem; text-align:center; font-weight:700; background:#f5f5f4; border-bottom:1px solid #d6d3d1; }
+.calendar-cell { min-width:0; min-height:7.5rem; border-right:1px solid #e7e5e4; border-bottom:1px solid #e7e5e4; padding:.35rem; }
+.calendar-cell:nth-child(7n) { border-right:0; }
+.calendar-grid--week .calendar-cell { min-height:20rem; }
+.calendar-outside { background:#f5f5f4; }
+.calendar-today { background:#f0fdfa; box-shadow:inset 0 0 0 2px #0f766e; }
+.calendar-date { display:block; margin-left:auto; padding:.3rem .5rem; border-radius:.35rem; color:#292524; font-weight:700; cursor:pointer; background:transparent; border:0; }
+.calendar-date:hover { background:#ccfbf1; }
+.calendar-event { display:flex; flex-direction:column; gap:.15rem; border-radius:.35rem; margin-top:.35rem; padding:.4rem; overflow-wrap:anywhere; font-size:.75rem; line-height:1.35; }
+.appointments-page a.calendar-event { color:inherit; text-decoration:none; font-weight:500; }
+.appointments-page a.calendar-event:hover { text-decoration:underline; }
+.calendar-event-time { font-weight:750; }
+.calendar-scroll:focus-visible { outline:3px solid #0f766e; outline-offset:3px; }
+@media(max-width:650px) { .calendar-title { order:-1; flex-basis:100%; text-align:left; } }

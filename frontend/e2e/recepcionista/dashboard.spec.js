@@ -24,7 +24,7 @@ test('REC-B01 métricas reales y agenda del día', async ({ recepcionista: page 
 
 test('REC-B02 accesos del rol de recepción', async ({ recepcionista: page }) => {
   const links = page.locator('.dashboard-modules a');
-  for (const label of ['Pacientes', 'Fisioterapeutas', 'Servicios y precios', 'Citas', 'Agenda diaria', 'Notificaciones']) {
+  for (const label of ['Pacientes', 'Fisioterapeutas', 'Servicios y precios', 'Citas', 'Agenda', 'Notificaciones']) {
     await expect(links.filter({ hasText: label })).toHaveCount(1);
   }
   await expect(links.filter({ hasText: 'Usuarios y roles' })).toHaveCount(0);

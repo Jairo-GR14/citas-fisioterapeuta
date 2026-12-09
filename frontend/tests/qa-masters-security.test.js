@@ -4,7 +4,7 @@ import { createServices } from '../src/di/container.js';
 const users=['admin.demo','recepcion.demo','fisio.demo','paciente.demo'];
 const patient={nombre:'QA',apellidos:'Ficticio',email:'qa.matrix@example.invalid',telefono:'',fecha_nacimiento:'',direccion:'',contacto_emergencia:'',telefono_emergencia:''};
 const credentials={username:'qa.matrix',password1:'Zorro!972Luna',password2:'Zorro!972Luna'};
-const professional={nombre:'QA',apellidos:'Ficticio',email:'qa.matrix@example.invalid',telefono:'',especialidad:'',cedula_profesional:'',descripcion:''};
+const professional={nombre:'QA',apellidos:'Ficticio',email:'qa.matrix@example.invalid',telefono:'',especialidad:'',cedula_profesional:'QA-CED-SEGURIDAD',descripcion:''};
 const service={nombre:'QA matrix',descripcion:'',precio_base:'19.99',duracion_minutos:'',activo:true};
 const writes=[
   ['createPatient',{data:{...patient,...credentials}},[0,1]],

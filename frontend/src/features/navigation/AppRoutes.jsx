@@ -143,7 +143,6 @@ function ApplicationLayout({ onLogout, loggingOut }) {
             {!API_MODE && appointmentLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
             {!API_MODE && clinicalLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
             {!API_MODE && completionLinksForSession(session).map(({ to, label, icon }) => <NavLink key={to} to={to}><span className="material-icons" aria-hidden="true">{icon}</span>{label}</NavLink>)}
-            <NavLink to="/componentes"><span className="material-icons" aria-hidden="true">widgets</span>Catálogo de interfaz</NavLink>
           </nav>
           <div className="nav-logout">
             <Button variant="secondary" disabled={loggingOut} aria-busy={loggingOut} onClick={onLogout}>{loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}</Button>

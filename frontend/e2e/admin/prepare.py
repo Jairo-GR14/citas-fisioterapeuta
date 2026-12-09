@@ -65,7 +65,7 @@ patient, _ = Paciente.objects.get_or_create(usuario=pp)
 patient.antecedentes_medicos = "QA_PRIVATE_CLINICAL_SENTINEL"
 patient.save()
 _, fp = account("qa.physio", "FISIOTERAPEUTA", "ElenaQA", "Profesional")
-physio, _ = Fisioterapeuta.objects.get_or_create(usuario=fp)
+physio, _ = Fisioterapeuta.objects.get_or_create(usuario=fp, defaults={"cedula_profesional": "QA-ADMIN-CED"})
 for day in range(1, 8):
     HorarioDisponible.objects.create(fisioterapeuta=physio, dia_semana=day, hora_inicio="08:00", hora_fin="18:00")
 service = Servicio.objects.create(nombre="QA Terapia base", descripcion="Servicio ficticio", precio_base="450.25", duracion_minutos=60)

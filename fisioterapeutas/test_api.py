@@ -42,7 +42,7 @@ class FisioterapeutasAPITests(TestCase):
             usuario=self.fisio_usuario, rol=PerfilUsuario.Rol.FISIOTERAPEUTA,
         )
         self.fisio = Fisioterapeuta.objects.create(
-            usuario=self.perfil_fisio, especialidad='Ortopedia',
+            usuario=self.perfil_fisio, especialidad='Ortopedia', cedula_profesional='QA-CED-EXISTENTE',
         )
         self.paciente_usuario = User.objects.create_user(
             username='paciente_fis_api', password=PASSWORD,
@@ -91,6 +91,20 @@ class FisioterapeutasAPITests(TestCase):
             'nombre': 'Nuevo', 'apellidos': 'Fisio', 'email': 'nuevofis@example.org',
         })
         self.assertEqual(respuesta.status_code, 403)
+
+    def test_admin_rechaza_cedula_ausente_vacia_o_invalida(self):
+        self.login(self.admin)
+        base = {'username': 'nuevo_fis_api', 'password1': PASSWORD, 'password2': PASSWORD,
+                'nombre': 'Nuevo', 'apellidos': 'Fisio', 'email': 'nuevofis@example.org'}
+        for extra in ({}, {'cedula_profesional': ''}, {'cedula_profesional': '   '},
+                      {'cedula_profesional': None}, {'cedula_profesional': 12345}):
+            with self.subTest(extra=extra):
+                self.assertEqual(self.json('post', '/api/v1/fisioterapeutas/', {**base, **extra}).status_code, 400)
+                self.assertFalse(User.objects.filter(username=base['username']).exists())
+        self.assertEqual(self.json('patch', f'/api/v1/fisioterapeutas/{self.fisio.pk}/',
+                                   {'cedula_profesional': ''}).status_code, 400)
+        self.fisio.refresh_from_db()
+        self.assertEqual(self.fisio.cedula_profesional, 'QA-CED-EXISTENTE')
 
     def test_admin_crea_fisioterapeuta(self):
         self.login(self.admin)

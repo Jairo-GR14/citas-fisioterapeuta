@@ -205,6 +205,9 @@ def fisioterapeutas_crear(request, user):
     if fallo:
         return fallo
 
+    if not isinstance(data.get('cedula_profesional'), str) or not data['cedula_profesional'].strip():
+        return error('VALIDATION_ERROR', 'La cédula profesional es obligatoria.', 400)
+
     formulario = RegistrarFisioterapeutaForm(
         data=data,
         usuario_actual=None,
@@ -271,6 +274,9 @@ def fisioterapeutas_editar(request, fisioterapeuta_id, fisioterapeuta, user):
     data, fallo = body_json(request, CAMPOS_EDICION_FISIOTERAPEUTA)
     if fallo:
         return fallo
+
+    if 'cedula_profesional' in data and (not isinstance(data['cedula_profesional'], str) or not data['cedula_profesional'].strip()):
+        return error('VALIDATION_ERROR', 'La cédula profesional es obligatoria.', 400)
 
     usuario = fisioterapeuta.usuario.usuario
     datos_completos = {

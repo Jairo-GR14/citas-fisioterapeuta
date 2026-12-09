@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { addCalendarDays, calendarRange, calendarRowsInRange, moveCalendarDate, validCalendarDate } from '../../domain/calendar.js';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { services } from '../../di/container.js';
 import { DATA_MODE } from '../../infrastructure/data-mode.js';
@@ -74,7 +75,7 @@ export function AppointmentListPage() {
   const result = useAppointmentsResource('listAppointments', filters, [filters]);
   return <section className="appointments-page"><Header title={session.user.role === 'PACIENTE' ? 'Mis citas' : session.user.role === 'FISIOTERAPEUTA' ? 'Mis citas asignadas' : 'Citas'} />
     {location.state?.success && <Alert tone="success">{location.state.success}</Alert>}
-    <div className="appointments-toolbar"><Link className="appointments-link-button" to="/agenda">Ver agenda por día</Link>
+    <div className="appointments-toolbar"><Link className="appointments-link-button" to="/agenda">Ver calendario de citas</Link>
       {canBook(session.user.role) && <Link className="appointments-link-button" to="/citas/nueva">Agendar una cita</Link>}</div>
     <Card><form className="appointments-filters" onSubmit={(e) => { e.preventDefault(); setFilters({ ...draft }); }}>
       <label>Buscar nombre o servicio<input value={draft.buscar} maxLength={120} onChange={(e) => setDraft((v) => ({ ...v, buscar: e.target.value }))} placeholder={api ? 'Paciente o servicio' : 'Paciente, profesional o servicio'} /></label>
@@ -87,23 +88,66 @@ export function AppointmentListPage() {
       <><p className="appointments-count">{result.data.items.length} cita(s) visibles para tu rol.</p><AppointmentTable items={result.data.items} role={session.user.role} /></>}
   </section>;
 }
+const CALENDAR_LABELS = { month: 'Mes', week: 'Semana', day: 'Día', list: 'Lista' };
+const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const calendarMonth = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+function calendarHeading(date, view, range) {
+  if (view === 'month') return calendarMonth.format(new Date(`${date}T12:00:00Z`));
+  if (view === 'day') return humanDate(date);
+  return `${humanDate(range.start)} – ${humanDate(addCalendarDays(range.end, -1))}`;
+}
 export function AgendaPage() {
   const { session } = useAuth();
   const [date, setDate] = useState(() => appointmentClock(api).date);
-  return <section className="appointments-page"><Header title="Agenda por día" description={api ? 'Selecciona un día para consultar su agenda.' : 'Vista diaria de citas ficticias. La disponibilidad se calcula aparte para cada servicio y profesional.'} />
-    <div className="appointments-toolbar"><label>Consultar fecha <input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+  const [view, setView] = useState('month');
+  const range = calendarRange(date, view);
+  const today = appointmentClock(api).date;
+  const previous = moveCalendarDate(date, view, -1);
+  const next = moveCalendarDate(date, view, 1);
+  return <section className="appointments-page"><Header title="Agenda de citas" description={api ? 'Consulta tu calendario por mes, semana, día o lista.' : 'Calendario de citas ficticias. La disponibilidad se calcula aparte.'} />
+    <div className="appointments-toolbar"><label>Consultar fecha <input type="date" value={date} onChange={(e) => { if (validCalendarDate(e.target.value) && calendarRange(e.target.value, view)) setDate(e.target.value); }} /></label>
       <Link className="appointments-link-button" to="/citas">Ver todas las citas</Link>
       {canBook(session.user.role) && <Link className="appointments-link-button" to="/citas/nueva">Nueva cita</Link>}</div>
-    {weekdayForDate(date) !== null ? <DailyAgenda date={date} role={session.user.role} key={date} />
-      : <PageState kind="empty" title="Selecciona una fecha" description="La agenda se consulta día por día." />}
+    <div className="calendar-controls">
+      <div className="calendar-buttons" role="group" aria-label="Navegación del calendario">
+        <Button variant="secondary" aria-label="Periodo anterior" disabled={!calendarRange(previous, view)} onClick={() => setDate(previous)}>‹</Button>
+        <Button variant="secondary" aria-label="Periodo siguiente" disabled={!calendarRange(next, view)} onClick={() => setDate(next)}>›</Button>
+        <Button variant="secondary" onClick={() => setDate(appointmentClock(api).date)}>Hoy</Button>
+      </div>
+      <h2 className="appointments-day calendar-title" aria-live="polite">{range && calendarHeading(date, view, range)}</h2>
+      <div className="calendar-buttons" role="group" aria-label="Vistas del calendario">
+        {Object.entries(CALENDAR_LABELS).map(([key, label]) => <Button key={key} variant={view === key ? 'primary' : 'secondary'} aria-pressed={view === key} disabled={!calendarRange(date, key)} onClick={() => setView(key)}>{label}</Button>)}
+      </div>
+    </div>
+    <div className="calendar-legend" aria-label="Estados de las citas">{APPOINTMENT_STATES.map(status => <span key={status} className={`calendar-state calendar-state--${status}`}>{APPOINTMENT_STATUS_LABELS[status]}</span>)}</div>
+    {range ? <CalendarContent key={`${session.user.id}:${session.user.role}:${view}:${range.start}:${range.end}`} date={date} today={today} range={range} view={view} role={session.user.role} onSelectDay={(day) => { setDate(day); setView('day'); }} />
+      : <PageState kind="empty" title="Selecciona una fecha válida" />}
   </section>;
 }
 
-function DailyAgenda({ date, role }) {
-  const result = useAppointmentsResource(api ? 'listCalendar' : 'listAppointments', { fecha: date }, [date]);
-  return <><h2 className="appointments-day">{humanDate(date)}</h2>
-    {result.loading ? <PageState kind="loading" /> : result.error ? <PageFailure error={result.error} onRetry={result.retry} />
-      : <AppointmentTable items={api ? result.data.items.map(calendarRow) : result.data.items} role={role} />}</>;
+function CalendarContent({ date, today, range, view, role, onSelectDay }) {
+  const result = useAppointmentsResource(api ? 'listCalendar' : 'listAppointments', api ? { start: range.start, end: range.end } : {}, [range.start, range.end]);
+  if (result.loading) return <PageState kind="loading" />;
+  if (result.error) return <PageFailure error={result.error} onRetry={result.retry} />;
+  const items = calendarRowsInRange(api ? result.data.items.map(calendarRow) : result.data.items, range.start, range.end);
+  if (view === 'day' || view === 'list') return <AppointmentTable items={items} role={role} />;
+  const grouped = new Map(range.days.map(day => [day, []]));
+  for (const item of items) grouped.get(item.date).push(item);
+  return <div className="calendar-container">
+    <p className="appointments-count">{items.length} cita(s) en el periodo visible.</p>
+    <div className="calendar-scroll" tabIndex={0} role="region" aria-label="Calendario de citas">
+      <div className={`calendar-grid calendar-grid--${view}`}>
+        {WEEKDAYS.map(day => <div className="calendar-weekday" key={day}>{day}</div>)}
+        {range.days.map(day => <div key={day} className={`calendar-cell${view === 'month' && day.slice(0, 7) !== date.slice(0, 7) ? ' calendar-outside' : ''}${day === today ? ' calendar-today' : ''}`}>
+          <button type="button" className="calendar-date" aria-label={`Ver citas del ${humanDate(day)}`} aria-current={day === today ? 'date' : undefined} onClick={() => onSelectDay(day)}>{Number(day.slice(8))}</button>
+          {grouped.get(day).map(item => <Link key={item.id} className={`calendar-event calendar-state--${APPOINTMENT_STATES.includes(item.status) ? item.status : 'UNKNOWN'}`} to={`/citas/${encodeURIComponent(item.id)}`} aria-label={`${item.time}, ${item.serviceName}, ${APPOINTMENT_STATUS_LABELS[item.status] || item.status}, ver detalle`}>
+            <span className="calendar-event-time">{item.time} · {APPOINTMENT_STATUS_LABELS[item.status] || item.status}</span>
+            <span>{item.serviceName}</span>{role !== 'PACIENTE' && <span>{item.patientName}</span>}{role !== 'FISIOTERAPEUTA' && <span>{item.physiotherapistName}</span>}
+          </Link>)}
+        </div>)}
+      </div>
+    </div>
+  </div>;
 }
 export function AppointmentDetailPage() {
   const { id } = useParams();

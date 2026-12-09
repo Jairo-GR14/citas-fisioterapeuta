@@ -112,6 +112,24 @@ class IdentidadAPITest(TestCase):
         from administracion.models import RegistroActividad
         self.assertGreaterEqual(RegistroActividad.objects.filter(modulo='usuarios_api').count(), 3)
 
+    def test_alta_general_fisioterapeuta_exige_cedula(self):
+        from fisioterapeutas.models import Fisioterapeuta
+        self.client.force_login(self.admin)
+        nuevo = {'username': 'nuevo_fisio_cedula', 'password': 'SeguraNueva.2026$',
+                 'first_name': 'Patricia', 'last_name': 'Pérez',
+                 'email': 'patricia.fisio@example.org', 'rol': 'FISIOTERAPEUTA'}
+        for extra in ({}, {'cedula_profesional': ''}, {'cedula_profesional': '   '}):
+            self.assertEqual(self.json('post', '/api/v1/usuarios/', {**nuevo, **extra}).status_code, 400)
+            self.assertFalse(User.objects.filter(username=nuevo['username']).exists())
+        respuesta = self.json('post', '/api/v1/usuarios/', {**nuevo, 'cedula_profesional': 'QA-CED-ALTA'})
+        self.assertEqual(respuesta.status_code, 201)
+        self.assertEqual(Fisioterapeuta.objects.get(usuario__usuario__username=nuevo['username']).cedula_profesional,
+                         'QA-CED-ALTA')
+        duplicado = {**nuevo, 'username': 'otro_fisio_cedula', 'email': 'otro.fisio@example.org',
+                     'cedula_profesional': 'qa-ced-alta'}
+        self.assertEqual(self.json('post', '/api/v1/usuarios/', duplicado).status_code, 409)
+        self.assertFalse(User.objects.filter(username=duplicado['username']).exists())
+
     def test_no_cambia_rol_clinico_ni_se_desactiva_a_si_mismo(self):
         self.client.force_login(self.admin)
         usuario_id = self.recep.pk

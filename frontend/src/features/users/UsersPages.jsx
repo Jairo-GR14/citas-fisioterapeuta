@@ -6,7 +6,7 @@ import { Alert, Badge, Button, PageState } from '../../shared/ui/index.js';
 import './users.css';
 
 const ROLES = ['ADMINISTRADOR', 'RECEPCIONISTA', 'FISIOTERAPEUTA', 'PACIENTE'];
-const NEW_FORM = { username: '', password: '', first_name: '', last_name: '', email: '', telefono: '', rol: 'RECEPCIONISTA' };
+const NEW_FORM = { username: '', password: '', first_name: '', last_name: '', email: '', telefono: '', rol: 'RECEPCIONISTA', cedula_profesional: '' };
 const EDIT_FIELDS = ['first_name', 'last_name', 'email', 'telefono', 'rol'];
 const shortMessage = (error) => error?.message || 'No fue posible completar la operación.';
 
@@ -82,6 +82,7 @@ function UserFields({ form, setForm, creation }) {
     <label>Correo electrónico<input required type="email" maxLength={254} value={form.email} onChange={update('email')} /></label>
     <label>Teléfono (opcional)<input maxLength={20} value={form.telefono} onChange={update('telefono')} /></label>
     <label>Rol<select required value={form.rol} onChange={update('rol')}>{ROLES.map((role) => <option key={role} value={role}>{role}</option>)}</select></label>
+    {creation && form.rol === 'FISIOTERAPEUTA' && <label>Cédula profesional (obligatoria)<input required maxLength={50} value={form.cedula_profesional} onChange={update('cedula_profesional')} /></label>}
   </div>;
 }
 
@@ -95,7 +96,9 @@ export function UsersCreatePage() {
     if (busy) return;
     setBusy(true); setError(null);
     try {
-      const user = await djangoUsers.create({ ...form, username: form.username.trim(), email: form.email.trim() });
+      const { cedula_profesional, ...base } = form;
+      const user = await djangoUsers.create({ ...base, username: form.username.trim(), email: form.email.trim(),
+        ...(form.rol === 'FISIOTERAPEUTA' ? { cedula_profesional: cedula_profesional.trim() } : {}) });
       setForm(NEW_FORM); // descarta la contraseña del estado de la pantalla
       navigate(`/usuarios/${user.id}`, { replace: true, state: { created: true } });
     } catch (cause) { setError(cause); }

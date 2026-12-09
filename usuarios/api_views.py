@@ -17,11 +17,12 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 
 from administracion.views import asegurar_registro_rol, sincronizar_estado, tiene_citas_pendientes
 from administracion.models import RegistroActividad
+from fisioterapeutas.models import Fisioterapeuta
 from .models import PerfilUsuario
 
 User = get_user_model()
 ROLES = set(PerfilUsuario.Rol.values)
-CAMPOS_USUARIO = {'username', 'first_name', 'last_name', 'email', 'telefono', 'rol', 'password'}
+CAMPOS_USUARIO = {'username', 'first_name', 'last_name', 'email', 'telefono', 'rol', 'password', 'cedula_profesional'}
 CAMPOS_EDITABLES = {'first_name', 'last_name', 'email', 'telefono', 'rol'}
 
 
@@ -234,6 +235,15 @@ def users_collection(request):
     valores, fallo = validar_campos(data)
     if fallo:
         return error('VALIDATION_ERROR', fallo, 400)
+    cedula = None
+    if valores['rol'] == PerfilUsuario.Rol.FISIOTERAPEUTA:
+        cedula, fallo = validar_texto(data.get('cedula_profesional'), 'cedula_profesional', 50)
+        if fallo or '\x00' in cedula:
+            return error('VALIDATION_ERROR', 'La cédula profesional es obligatoria y debe tener hasta 50 caracteres válidos.', 400)
+        if Fisioterapeuta.objects.filter(cedula_profesional__iexact=cedula).exists():
+            return error('CONFLICT', 'Esta cédula ya está registrada.', 409)
+    elif 'cedula_profesional' in data:
+        return error('VALIDATION_ERROR', 'La cédula solo corresponde al rol Fisioterapeuta.', 400)
     try:
         with transaction.atomic():
             user = User.objects.create_user(
@@ -244,7 +254,10 @@ def users_collection(request):
             perfil = PerfilUsuario.objects.create(
                 usuario=user, rol=valores['rol'], telefono=valores['telefono'],
             )
-            asegurar_registro_rol(perfil)
+            if cedula is not None:
+                Fisioterapeuta.objects.create(usuario=perfil, cedula_profesional=cedula)
+            else:
+                asegurar_registro_rol(perfil)
             audit(actor, 'CREAR_USUARIO_API', f'Se creó {user.username} con rol {perfil.rol}.')
     except (IntegrityError, ValueError):
         return error('CONFLICT', 'No fue posible crear la cuenta; verifica datos duplicados.', 409)

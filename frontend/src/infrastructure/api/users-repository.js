@@ -1,7 +1,7 @@
 import { AppError } from '../../domain/errors.js';
 
 const ROLES = new Set(['ADMINISTRADOR', 'RECEPCIONISTA', 'FISIOTERAPEUTA', 'PACIENTE']);
-const CREATION_FIELDS = ['username', 'password', 'first_name', 'last_name', 'email', 'telefono', 'rol'];
+const CREATION_FIELDS = ['username', 'password', 'first_name', 'last_name', 'email', 'telefono', 'rol', 'cedula_profesional'];
 const EDIT_FIELDS = ['first_name', 'last_name', 'email', 'telefono', 'rol'];
 
 function safeId(id) {

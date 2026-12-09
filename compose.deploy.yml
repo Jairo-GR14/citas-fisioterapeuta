@@ -48,6 +48,7 @@ services:
       dockerfile: deploy/frontend.Dockerfile
     ports:
       - "127.0.0.1:8088:80"
+      - "127.0.0.1:8089:81"
     depends_on:
       backend:
         condition: service_healthy

@@ -16,7 +16,7 @@ test('F listado filtros fecha estado detalle y agenda',async({admin:page})=>{
   await page.getByRole('link',{name:'Ver detalle',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Detalle de cita',exact:true})).toBeVisible();
   await expect(page.locator('main')).toContainText('450.25');
-  await page.goto('/agenda');await page.getByLabel('Consultar fecha',{exact:false}).fill(manifest.date);
+  await page.goto('/agenda');await page.getByRole('button',{name:'Día',exact:true}).click();await page.getByLabel('Consultar fecha',{exact:false}).fill(manifest.date);
   await expect(page.locator('tbody tr')).toHaveCount(1);
   await page.screenshot({path:test.info().outputPath('agenda.png'),fullPage:true});
 });

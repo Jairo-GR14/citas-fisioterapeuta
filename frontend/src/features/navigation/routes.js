@@ -47,7 +47,7 @@ export const MASTER_ROUTES = Object.freeze([
 // Citas y agenda: rutas nuevas, sin alterar el contrato exacto de módulos maestros.
 export const APPOINTMENT_ROUTES = Object.freeze([
   { path: '/citas', page: 'AppointmentListPage', roles: ALL, api: true, title: 'Citas' },
-  { path: '/agenda', page: 'AgendaPage', roles: ALL, api: true, title: 'Agenda por día' },
+  { path: '/agenda', page: 'AgendaPage', roles: ALL, api: true, title: 'Agenda de citas' },
   { path: '/citas/nueva', page: 'AppointmentFormPage', mode: 'create', roles: [ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA, ROLES.PACIENTE], api: true, title: 'Agendar cita' },
   { path: '/citas/:id', page: 'AppointmentDetailPage', roles: ALL, api: true, title: 'Detalle de cita' },
   { path: '/citas/:id/reprogramar', page: 'AppointmentFormPage', mode: 'reschedule', roles: [ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA, ROLES.PACIENTE], api: true, title: 'Reprogramar cita' },
@@ -85,7 +85,7 @@ export function appointmentLinksForSession(session) {
   if (!PANEL_ROUTES[session?.user?.role]) return [];
   const own = session.user.role === ROLES.PACIENTE;
   return [{ to: '/citas', label: own ? 'Mis citas' : 'Citas', icon: 'event_note' },
-    { to: '/agenda', label: own ? 'Mi agenda' : 'Agenda diaria', icon: 'calendar_month' }];
+    { to: '/agenda', label: own ? 'Mi agenda' : 'Agenda', icon: 'calendar_month' }];
 }
 
 export function masterLinksForSession(session) {

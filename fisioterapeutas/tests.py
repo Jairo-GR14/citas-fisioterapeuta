@@ -616,6 +616,15 @@ class GestionFisioterapeutasTests(DatosFisioterapeutas):
             "CED-NUEVA-500",
         )
 
+    def test_registro_rechaza_cedula_vacia(self):
+        self.client.force_login(self.admin)
+        for cedula in ("", "   "):
+            respuesta = self.client.post(self.ruta("registrar_fisioterapeuta"),
+                                        self.datos_profesional(cedula_profesional=cedula))
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertIn("cedula_profesional", respuesta.context["form"].errors)
+            self.assertFalse(get_user_model().objects.filter(username="laura_fisio_nueva").exists())
+
     def test_registro_invalido_no_crea_cuenta(self):
 
         self.client.force_login(self.admin)

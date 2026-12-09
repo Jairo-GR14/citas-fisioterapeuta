@@ -13,7 +13,7 @@ const code = (c) => (e) => { assert.equal(e.code, c); assert.ok(e.message); retu
 const credentials = (i) => ({ username: DEMO_ACCOUNTS[i].username, password: DEMO_ACCOUNTS[i].password });
 const data = (extra = {}) => ({ nombre: 'Nombre ficticio', apellidos: 'Prueba', email: 'nuevo@example.invalid', telefono: '', ...extra });
 const patientData = (extra = {}) => data({ fecha_nacimiento: '', direccion: '', contacto_emergencia: '', telefono_emergencia: '', ...extra });
-const physioData = (extra = {}) => data({ especialidad: '', cedula_profesional: '', descripcion: '', ...extra });
+const physioData = (extra = {}) => data({ especialidad: '', cedula_profesional: 'QA-CED-NUEVA', descripcion: '', ...extra });
 const keys = { username: 'cuenta.nueva', password1: 'Zorro!972Luna', password2: 'Zorro!972Luna' };
 const serviceData = (extra = {}) => ({ nombre: 'Servicio nuevo', descripcion: '', precio_base: '19.99', duracion_minutos: '', activo: true, ...extra });
 async function appAs(i = 0, options = {}) {
@@ -49,12 +49,15 @@ test('patient validation: optional nulls, Unicode length, no phone regex, future
   assert.equal(validatePatientCreate(patientData({ ...keys, password1: ` ${keys.password1} `, password2: keys.password2 })).valid, true);
 });
 
-test('physiotherapist email final254, optional cédula/free description and no credential edit', () => {
+test('physiotherapist email final254, required cédula/free description and no credential edit', () => {
   const email254 = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(61)}`;
   assert.equal(email254.length, 254);
   assert.equal(validatePhysiotherapistEdit(physioData({ email: email254 })).valid, true);
   assert.ok(validatePhysiotherapistEdit(physioData({ email: `a${email254}` })).errors.email);
   assert.ok(validatePhysiotherapistEdit(physioData({ cedula_profesional: 'x'.repeat(51) })).errors.cedula_profesional);
+  for (const cedula_profesional of ['', '   ', null, undefined]) {
+    assert.ok(validatePhysiotherapistEdit(physioData({ cedula_profesional })).errors.cedula_profesional);
+  }
   assert.equal(validatePhysiotherapistEdit(physioData({ descripcion: 'x'.repeat(10000) })).valid, true);
   assert.ok(validatePhysiotherapistEdit(physioData({ username: 'bad' })).errors.username);
 });
@@ -156,12 +159,13 @@ test('create patient has atomic account/profile, global duplicates, no new login
   await assert.rejects(app.createPatient({ data: patientData({ ...keys, username: 'unique', email: 'admin.demo@example.invalid' }) }), code('CONFLICT'));
 });
 
-test('create professional only A and cédula duplicates/exclusion own optional empty', async () => {
+test('create professional only A and cédula duplicates/exclusion own, reject empty', async () => {
   const app = await appAs(0);
   const { item } = await app.createPhysiotherapist({ data: physioData({ ...keys, cedula_profesional: 'CLAVE-X' }) });
   await app.updatePhysiotherapist({ id: item.id, data: physioData({ cedula_profesional: 'clave-x' }) });
   await assert.rejects(app.createPhysiotherapist({ data: physioData({ ...keys, username: 'another', email: 'another@example.invalid', cedula_profesional: 'CLAVE-X' }) }), code('CONFLICT'));
-  await app.updatePhysiotherapist({ id: item.id, data: physioData({ cedula_profesional: '' }) });
+  await assert.rejects(app.updatePhysiotherapist({ id: item.id, data: physioData({ cedula_profesional: '' }) }), code('VALIDATION_ERROR'));
+  await assert.rejects(app.createPhysiotherapist({ data: physioData({ ...keys, cedula_profesional: '' }) }), code('VALIDATION_ERROR'));
 });
 
 test('service reads active-only others; editing null duration preserves current and exact price', async () => {

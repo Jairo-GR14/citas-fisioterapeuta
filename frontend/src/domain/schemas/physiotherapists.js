@@ -1,7 +1,7 @@
 import { field, personalFields, credentialFields, validateFields } from './master-fields.js';
 export const PHYSIOTHERAPIST_EDIT_SCHEMA = Object.freeze([...personalFields,
   field('especialidad', 'Especialidad', { max: 150 }),
-  field('cedula_profesional', 'Cédula profesional', { max: 50, rule: 'Única si no vacía, sin distinguir mayúsculas' }),
+  field('cedula_profesional', 'Cédula profesional', { required: true, max: 50, rule: 'Obligatoria y única, sin distinguir mayúsculas' }),
   field('descripcion', 'Descripción', { control: 'textarea' }),
 ]);
 export const PHYSIOTHERAPIST_CREATE_SCHEMA = Object.freeze([...PHYSIOTHERAPIST_EDIT_SCHEMA, ...credentialFields]);

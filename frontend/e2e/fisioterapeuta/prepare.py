@@ -147,8 +147,8 @@ patient.save()
 other_patient, _ = Paciente.objects.get_or_create(usuario=other_patient_p)
 other_patient.antecedentes_medicos = "QA_PRIVATE_OTHER_PATIENT"
 other_patient.save()
-physio, _ = Fisioterapeuta.objects.get_or_create(usuario=physio_p)
-other_physio, _ = Fisioterapeuta.objects.get_or_create(usuario=other_physio_p)
+physio, _ = Fisioterapeuta.objects.get_or_create(usuario=physio_p, defaults={"cedula_profesional": "QA-FISIO-CED"})
+other_physio, _ = Fisioterapeuta.objects.get_or_create(usuario=other_physio_p, defaults={"cedula_profesional": "QA-FISIO-OTRO-CED"})
 for day in range(1, 8):
     HorarioDisponible.objects.create(fisioterapeuta=physio, dia_semana=day, hora_inicio="08:00", hora_fin="18:00")
     HorarioDisponible.objects.create(fisioterapeuta=other_physio, dia_semana=day, hora_inicio="08:00", hora_fin="18:00")

@@ -1,4 +1,5 @@
 import { AppError } from '../../domain/errors.js';
+import { addCalendarDays, validCalendarRange } from '../../domain/calendar.js';
 import { appointment, calendarEvent, isId, malformed, patient, patientOption, physio, physioOption,
   rows, schedule, serviceOption, time } from './salazar-dto.js';
 
@@ -27,14 +28,6 @@ function body(data, allowed, ids = []) {
     invalid('El formulario contiene campos no admitidos.');
   }
   return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, ids.includes(k) ? idText(v) : v]));
-}
-
-function dayAfter(fecha) {
-  if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) invalid('Se requiere una fecha válida.');
-  const date = new Date(`${fecha}T00:00:00Z`);
-  if (Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== fecha) invalid('Se requiere una fecha válida.');
-  date.setUTCDate(date.getUTCDate() + 1);
-  return date.toISOString().slice(0, 10);
 }
 
 export function createSalazarRepository(sessionRepository) {
@@ -67,7 +60,10 @@ export function createSalazarRepository(sessionRepository) {
 
     listAppointments: ({ buscar, fecha, estado } = {}) => list(query(APPOINTMENTS, { buscar, fecha, estado }), appointment),
     getAppointment: ({ id }) => one(detail(APPOINTMENTS, id), appointment),
-    listCalendar: ({ fecha }) => list(query(`${APPOINTMENTS}calendario/`, { start: fecha, end: dayAfter(fecha) }), calendarEvent),
+    listCalendar({ fecha, start = fecha, end = addCalendarDays(fecha, 1) } = {}) {
+      if (!validCalendarRange(start, end)) invalid('El intervalo de agenda debe ser válido y no superar 62 días.');
+      return list(query(`${APPOINTMENTS}calendario/`, { start, end }), calendarEvent);
+    },
     async getBookingOptions() {
       const options = await request(`${APPOINTMENTS}opciones/`);
       return { ...listResult([]), patients: rows(options?.patients, patientOption),
